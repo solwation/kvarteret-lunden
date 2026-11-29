@@ -168,6 +168,26 @@ Fresnelvägd himmelsreflektion, mörkare/grönare strandton och nedströms driva
 (*guess*). Publiken saknar dygnscykel/`wetground`: egen fast himmel (bakgrund/hemisfärljus) och egen krusningsklocka (`stepRiverFlow`). Ingen ny draw,
 textur eller pass. [Verifiering och bilder](verification/342/README.md).
 
+## Orkesterkärnan v0.15.4, #358
+
+Gemensamt underhåll med [original #2517](https://github.com/solwation/lunden-3d-apartment/issues/2517).
+Kärnan är hämtad direkt från sitt neutrala källrepo: exakt release
+[`80b3e276f04576a4ff128557eb4e54a5c452dff2`](https://github.com/solwation/dirigenten-och-orkestern/releases/tag/v0.15.4)
+(v0.15.3 ingår). Endast `.orchestra/shared/` och lokal pin/proveniens ändras. Länkkontrollen
+granskar båda målen i länkade bilder, hakparenteser i länktext, vinkelparentesmål med blanksteg
+och mål med en nivå balanserade parenteser, med regressionstester. Inga regler, ingen
+applikationskod, lagring, personligt innehåll eller tjänsteintegration.
+
+## Orkesterkärnan v0.15.2, #354
+
+Gemensamt underhåll med [original #2466](https://github.com/solwation/lunden-3d-apartment/issues/2466).
+Exakt release
+[`851689b7b6ecba35bf2a36a4032bf5998809019e`](https://github.com/solwation/dirigenten-och-orkestern/releases/tag/v0.15.2).
+Endast `.orchestra/shared/` och lokal pin/proveniens ändras. Buggrättning: länkkontrollen
+behandlar ett kodspann som bryts över radslut som ett spann, så en länk efter det granskas och
+text inuti det ignoreras. Inga regler, ingen applikationskod, lagring, personligt innehåll
+eller tjänsteintegration.
+
 ## Orkesterkärnan v0.15.1, #353
 
 Gemensamt underhåll med [original #2301](https://github.com/solwation/lunden-3d-apartment/issues/2301)
