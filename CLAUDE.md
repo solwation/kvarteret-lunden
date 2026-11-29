@@ -64,7 +64,7 @@ Read [AGENTS.md](AGENTS.md) for public-content, storage and service boundaries. 
   component and real route/view; wider profiles need concrete global risk. Reuse source/input/quality-bound green
   evidence across unrelated rebases; the conductor reviews rather than automatically reruns it. Reassess verification
   cost near 10 minutes. Follow the [orchestra policy](.orchestra/shared/ORCHESTRA.md#verification)
-  and [verification guide](docs/verification.md#verifieringspolicy). Run the existing fast `npm test` and `npm run build`;
+  and [verification guide](docs/verification.md#verifieringspolicy). Run the existing fast `npm test`, `npm run test:node` (Pages gates on it, #357) and `npm run build`;
   keep README and affected documentation current. User requirements, hard contracts and public isolation remain in force.
 - Every push to this repository's `main` triggers `.github/workflows/pages.yml`: tests, build, then GitHub Pages deployment. Verify the run; check changed app behaviour live when the scoped plan requires it. Docs-only changes do not require a new browser check of the unchanged app.
 - Original improvements are reviewed imports, never an automatic merge. Follow [docs/upstream.md](docs/upstream.md). A downstream-only change does not require an unrelated change in the original app's changelog.
