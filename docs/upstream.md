@@ -168,6 +168,17 @@ Fresnelvägd himmelsreflektion, mörkare/grönare strandton och nedströms driva
 (*guess*). Publiken saknar dygnscykel/`wetground`: egen fast himmel (bakgrund/hemisfärljus) och egen krusningsklocka (`stepRiverFlow`). Ingen ny draw,
 textur eller pass. [Verifiering och bilder](verification/342/README.md).
 
+## Orkesterkärnan v0.15.5, #361
+
+Gemensamt underhåll med [original #2538](https://github.com/solwation/lunden-3d-apartment/issues/2538).
+Det publika projektet hämtade den exakta kärnversionen från källprojektet.
+[v0.15.5, `8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a`](https://github.com/solwation/dirigenten-och-orkestern/releases/tag/v0.15.5)
+
+Städverktyget upptäcker ärendereferenser även på andra lokala grenar och skyddar
+opublicerat arbete i nästlade Git-repon. Länkkontrollen hanterar kodblock i listor
+och citat samt rubriker med kod, länkar och understreck. Ändringen gäller de
+gemensamma utvecklingsverktygen och det lokala versionslåset.
+
 ## Orkesterkärnan v0.15.4, #358
 
 Gemensamt underhåll med [original #2517](https://github.com/solwation/lunden-3d-apartment/issues/2517).

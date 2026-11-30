@@ -333,7 +333,16 @@ These follow [COORDINATION.md](shared/COORDINATION.md), not the phase hooks.
 
 ## Shared version and maintenance
 
-Shared release: **v0.15.4**, commit **80b3e276f04576a4ff128557eb4e54a5c452dff2**. Imported with
+Shared release: **v0.15.5**, commit **8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a**. Imported with
+`git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a --squash`
+in [public #361](https://github.com/solwation/kvarteret-lunden/issues/361), paired with
+[original #2538](https://github.com/solwation/lunden-3d-apartment/issues/2538).
+The [reviewed diff](https://github.com/solwation/dirigenten-och-orkestern/compare/80b3e276f04576a4ff128557eb4e54a5c452dff2...8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a)
+covers protection of open-issue branches and unpublished nested-repository work during cleanup,
+plus Markdown links and headings inside lists and blockquotes. The stable tag and the exact
+subtree were verified on 2026-11-30.
+
+Previous shared release: **v0.15.4**, commit **80b3e276f04576a4ff128557eb4e54a5c452dff2**. Imported with
 `git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 80b3e276f04576a4ff128557eb4e54a5c452dff2 --squash`
 in [this repository's update issue](https://github.com/solwation/kvarteret-lunden/issues/358), paired with [the other Lunden project](https://github.com/solwation/lunden-3d-apartment/issues/2517).
 The complete [v0.15.2..v0.15.4 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/851689b7b6ecba35bf2a36a4032bf5998809019e...80b3e276f04576a4ff128557eb4e54a5c452dff2)
