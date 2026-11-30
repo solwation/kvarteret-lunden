@@ -1,5 +1,21 @@
 # Förbättringar från originalet
 
+## Uttryckligt orkesterkommando på flera datorer, #362
+
+Granskad originalkälla `50771900f58d75a979199b2206edfba9b25a1d69`
+([original #2535](https://github.com/solwation/lunden-3d-apartment/issues/2535)).
+Överfört: skillnaden mellan ett uttryckligt `/orkester` på den aktuella datorn och
+automatiskt chattintag. Befintlig lokal körning återupptas; annars startas en lokal
+dirigent även när andra datorer arbetar. Chattintag återanvänder aktiv dirigent.
+Anpassat till publikens projektpolicy, kommandots ägarlänkar, AGENTS, CLAUDE och README.
+Ordning, prioritet low, scope, timers och andra ägares anspråk/överlämningar behålls.
+Originalets Unreal-/GPU-specifika kapacitetsbeskrivning behövs inte i publiken;
+regeln använder de lokala verktyg och den maskin som faktiskt finns.
+Ingen appkod, speldata, personlig uppgift, tjänst, Cloudflare eller originalhistorik
+importeras. Instruktionstexten har ingen meningsfull resultatbild eller changelog.
+Kontroller: diff/länkar/samstämmighet, `npm test`, `npm run test:node` och
+`npm run build`; publicerad revision och Pages-resultat följs i [#362](https://github.com/solwation/kvarteret-lunden/issues/362).
+
 ## Blanka fasta ytor speglar rummet, #334
 
 Granskad originalkälla `7adb45fd27ebec7fb811cb67fb09ae5d1a4bca69`

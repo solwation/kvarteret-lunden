@@ -33,6 +33,9 @@ For issue labels/state, follow [.orchestra/shared/ISSUE-WORKFLOW.md](.orchestra/
 the canonical guide from github-dashboard. Finished handoffs retain their documented
 owner with `integration-ready`, without an active slot; see the
 [host handoff policy](.orchestra/project.md#integration-handoffs).
+An explicit `/orkester` starts or resumes this computer's applicable local run even when
+other computers have active conductors. Select eligible unclaimed work using local
+capacity; existing claims and handoffs stay with their owners.
 For chat change requests, create/reuse the matching issue and follow
 [chat intake](.orchestra/shared/ORCHESTRA.md#turn-chat-requests-into-work) and the
 [local intake mode](.orchestra/project.md#scope-queue-and-ownership). When the agent

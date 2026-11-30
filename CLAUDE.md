@@ -86,7 +86,11 @@ Read [chat intake](.orchestra/shared/ORCHESTRA.md#turn-chat-requests-into-work) 
 ## /orkester
 
 Read [.orchestra/project.md](.orchestra/project.md) and its versioned, model-independent
-core/coordination files. [.claude/commands/orkester.md](.claude/commands/orkester.md) is a
+core/coordination files. An explicit `/orkester` starts or resumes the applicable run
+on this computer even while other computers have active conductors. It selects
+eligible unclaimed work using local capacity and preserves other owners' claims
+and handoffs. Automatic chat intake reuses an active conductor.
+[.claude/commands/orkester.md](.claude/commands/orkester.md) is a
 thin adapter; other agent tools read the same files directly. The policy retains both
 queues, global ordering, ownership, [autonomous load-based capacity](.orchestra/project.md#dynamic-active-capacity),
 300-second polling, 60-minute idle watch, heartbeats, original-only intake and public-content boundaries.

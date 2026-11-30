@@ -390,6 +390,10 @@ Med `?perf` kan långa bildintervall mätas lokalt och exporteras utan en teleme
 [dirigenten-och-orkestern](https://github.com/solwation/dirigenten-och-orkestern),
 versionslåst till **v0.15.5** (`8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a`) som Git subtree i `.orchestra/shared`. Vanlig kloning räcker.
 Aktuell pin och tidigare importer står i [projektpolicyn](.orchestra/project.md#shared-version-and-maintenance).
+Ett uttryckligt `/orkester` startar eller återupptar den här datorns lokala körning
+även när andra datorer arbetar i samma köer. Samma lokala körning återanvänds om den
+redan finns. Dirigenten väljer startbart ledigt arbete enligt köordning och lokal
+kapacitet; andra ägares anspråk och överlämningar behålls.
 En ändringsönskan skapar eller uppdaterar motsvarande ärende. När agenten registrerar
 eller lägger till ett arbetsärende startas värdens kösession om ingen orkester kör,
 även efter avslutad tomgångsvakt; annars återanvänds den aktiva dirigenten.
