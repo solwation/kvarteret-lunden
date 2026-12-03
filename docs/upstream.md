@@ -1,5 +1,16 @@
 # Förbättringar från originalet
 
+## Hisskorgens golv i Hus A, B och C, #363
+
+Granskad originalkälla `42ca0da1ece5108e16586cd9f6d2e1394f923a9b`
+([original #2600](https://github.com/solwation/lunden-3d-apartment/issues/2600)).
+Överfört: djupet i `src/core.js` Lift räknas som absolutvärde. A, B och C bygger korgen mot −z
+(`dz: -1`), så ett negativt djup gav golv, tak och sidoväggar vända ut och in och 10 cm för långa,
+synligt som en ljus linje längs golvets långsidor. Hus L påverkas inte. Samma kod och samma
+`dz` som i originalet, så inget annat behövde anpassas. Inget ändringsregister finns här.
+Kontroller: `npm test`, `npm run test:node` och `npm run build`. Originalets bilder före och
+efter i webben gäller samma geometri; ingen egen bild tagen här.
+
 ## Uttryckligt orkesterkommando på flera datorer, #362
 
 Granskad originalkälla `50771900f58d75a979199b2206edfba9b25a1d69`
