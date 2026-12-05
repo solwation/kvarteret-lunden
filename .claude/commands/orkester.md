@@ -6,7 +6,8 @@ argument-hint: "[område eller issuenummer; utan argument båda Lunden-repona]"
 Starta orkestern för området: $ARGUMENTS.
 
 Läs och följ `AGENTS.md`, `CLAUDE.md` och [.orchestra/project.md](../../.orchestra/project.md).
-Läs därefter den versionslåsta [kärnan](../../.orchestra/shared/ORCHESTRA.md),
+Läs därefter den versionslåsta [kärnan](../../.orchestra/shared/ORCHESTRA.md) fram till
+startmarkören (fasavsnitten när fasen börjar),
 [Issueflow-instruktionerna](../../.orchestra/shared/ISSUE-WORKFLOW.md) och
 [kösamordningen](../../.orchestra/shared/COORDINATION.md).
 Använd [arbetsagentens korta uppdrag](../../.orchestra/shared/WORKER.md) vid delegering.
