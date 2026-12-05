@@ -388,7 +388,7 @@ Med `?perf` kan långa bildintervall mätas lokalt och exporteras utan en teleme
 
 `/orkester` använder den modelloberoende kärnan i
 [dirigenten-och-orkestern](https://github.com/solwation/dirigenten-och-orkestern),
-versionslåst till **v0.15.5** (`8e8c6f560b07102c03d8a8e0fb7a983f9a3e3c4a`) som Git subtree i `.orchestra/shared`. Vanlig kloning räcker.
+versionslåst till **v0.17.0** (`c89a738ae9ef843ad30df524b8ff9629fca902d0`) som Git subtree i `.orchestra/shared`. Vanlig kloning räcker.
 Aktuell pin och tidigare importer står i [projektpolicyn](.orchestra/project.md#shared-version-and-maintenance).
 Ett uttryckligt `/orkester` startar eller återupptar den här datorns lokala körning
 även när andra datorer arbetar i samma köer. Samma lokala körning återanvänds om den
