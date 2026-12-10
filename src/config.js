@@ -3852,6 +3852,8 @@ export const DUCKS = Object.freeze({
     "heartScale": 2.5,
     "heartLift": 0.12
   },
+  // Guess: try short diagonal and sideways steps to find gentler ground around a sharp bank edge.
+  "bankTurns": [Math.PI / 6, -Math.PI / 6, Math.PI / 3, -Math.PI / 3, Math.PI / 2, -Math.PI / 2],
   "habitat": {
     "at": [
       -160,

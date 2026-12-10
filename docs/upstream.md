@@ -4851,3 +4851,9 @@ inredning, avatar, gameplay, tjänst, Cloudflare eller originalhistoria importer
 Egen verifiering: `node --test tools/squirrelclimbtest.mjs` 6/6 (originalets fem funktionstester anpassade till publikens hjärna plus
 publikens konsumenter), `squirrellifetest` 8/8, `squirrelambienttest` 2/2, `treeformtest` 6/6, npm test/build och en egen
 före/efter-browser i den riktiga appen (`tools/squirrelclimb328browser.mjs`). [Egna bilder, kontroller och kostnad](verification/328/README.md).
+
+## Andparens väg runt strandkanten, #366
+
+Källrevision [4c7180d2c6efb0cbb0f6fda1f06d40cd2f2bf719](https://github.com/solwation/lunden-3d-apartment/commit/4c7180d2c6efb0cbb0f6fda1f06d40cd2f2bf719), [original #2941](https://github.com/solwation/lunden-3d-apartment/issues/2941).
+Gräsänderna provar diagonala steg och sidsteg när strandkanten blockerar vägen. Den publika promenadens egna par,
+terränggränser, steglängder, modeller och nattviloplatser används. [Bilder och kontroller](verification/366/README.md).
