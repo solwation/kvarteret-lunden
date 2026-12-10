@@ -4148,7 +4148,8 @@ export const RIVER_FISH = {
   ends: 15, range: [8, 22], periods: [90, 200], side: 0.85, edge: 0.35, depth: [0.12, 0.1], pierClear: 0.6,
   rise: { every: [16, 36], chance: 0.6, up: 1.1, down: 0.9, show: 0.35 },
   ring: { life: 3.2, r: [0.1, 1.5], second: 0.5, glow: 0.5, night: 0.15 },
-  drawDist: 45, wag: [0.14, 7.5], murk: 0.5, opacity: 0.85, look: { flat: 0.45, wide: 1.9, shade: 0.55, deepTone: 0.6 },
+  // clearDepth, deepTint and deepOpacity are visual guesses for the fade between surface and bed.
+  drawDist: 45, wag: [0.14, 7.5], murk: 0.5, opacity: 0.85, look: { flat: 0.45, wide: 1.9, shade: 0.55, deepTone: 0.6, clearDepth: 0.18, deepTint: 0.85, deepOpacity: 0.07 },
 };
 
 // Public #326 (original #2130, ef43316d): loose schools, still moments in cover and quick surface takes (src/riverfishschool.js), a local

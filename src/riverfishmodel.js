@@ -33,12 +33,14 @@ export function riverFishGeometry(){
  g.deleteAttribute('normal');return g;
 }
 export const fishVisualPhase=t=>(t*F.flex.frequency)%(2*Math.PI);
-/** Retains the public material/opacity/single-pass policy; only local form and its flex normal change. */
+/** Selects each instanced fish form, flexes its tail and applies its depth fade. */
 export function fishSpeciesMaterial(material){
  const time={value:0};material.userData.fishTime=time;
  material.onBeforeCompile=shader=>{
   shader.uniforms.publicFishTime=time;
-  shader.vertexShader=`attribute vec2 fishKind,fishOct;
+  shader.vertexShader=`attribute vec3 fishKind;
+attribute vec2 fishOct;
+varying float vFishFade;
 attribute vec4 fishForm1,fishForm2,fishForm3,fishForm4,fishForm5;
 uniform float publicFishTime;
 vec3 publicFishNormal(vec2 p){vec3 n=vec3(p,1.-abs(p.x)-abs(p.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*sign(n.xy+vec2(.000001));return normalize(n);}
@@ -54,7 +56,10 @@ float angle=publicFishTime+fishKind.y-tail*${F.flex.waves.toFixed(8)};
 float slope=amplitude*(-2.*tail*sin(angle)+tail*tail*${F.flex.waves.toFixed(8)}*cos(angle));
 vec3 objectNormal=publicFishNormal(selectedOct);objectNormal.z-=slope*objectNormal.x;`);
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=fishLocal;
-transformed.x+=amplitude*tail*tail*sin(angle);`);
+transformed.x+=amplitude*tail*tail*sin(angle);
+vFishFade=fishKind.z;`);
+  shader.fragmentShader = 'varying float vFishFade;\n' + shader.fragmentShader.replace('#include <color_fragment>',
+    '#include <color_fragment>\ndiffuseColor.a *= 1.0 - vFishFade;');
  };
- material.customProgramCacheKey=()=> 'public-fish-274';return material;
+ material.customProgramCacheKey=()=> 'public-fish-depth-fade';return material;
 }

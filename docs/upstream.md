@@ -4857,3 +4857,9 @@ före/efter-browser i den riktiga appen (`tools/squirrelclimb328browser.mjs`). [
 Källrevision [4c7180d2c6efb0cbb0f6fda1f06d40cd2f2bf719](https://github.com/solwation/lunden-3d-apartment/commit/4c7180d2c6efb0cbb0f6fda1f06d40cd2f2bf719), [original #2941](https://github.com/solwation/lunden-3d-apartment/issues/2941).
 Gräsänderna provar diagonala steg och sidsteg när strandkanten blockerar vägen. Den publika promenadens egna par,
 terränggränser, steglängder, modeller och nattviloplatser används. [Bilder och kontroller](verification/366/README.md).
+
+## Djupare fiskar syns svagare i Höje å, #367
+
+Källrevision [`e4a5fa57d930324c6bfbd4bf364b90bd053dcc99`](https://github.com/solwation/lunden-3d-apartment/commit/e4a5fa57d930324c6bfbd4bf364b90bd053dcc99), [original #2967](https://github.com/solwation/lunden-3d-apartment/issues/2967).
+Överfört: djupstyrd färgton och opacitet per fisk i den befintliga instansbatchen. Den publika promenadens egna fiskmodeller, färger, klocka, simning och ytringar används.
+[Strandbilder och verifiering](verification/367/README.md).

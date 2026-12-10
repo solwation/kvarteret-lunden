@@ -26,7 +26,7 @@ export class RiverFish {
     const fishMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: C.opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     fishMat.forceSinglePass = true; // thin surface silhouettes need one two-sided pass, not back/front passes
     this.fish = new THREE.InstancedMesh(fishGeometry(), fishSpeciesMaterial(fishMat), C.count);
-    this.fish.geometry.setAttribute('fishKind',new THREE.InstancedBufferAttribute(new Float32Array(C.count*2),2).setUsage(THREE.DynamicDrawUsage));
+    this.fish.geometry.setAttribute('fishKind', new THREE.InstancedBufferAttribute(new Float32Array(C.count * 3), 3).setUsage(THREE.DynamicDrawUsage));
     const ringGeo = new THREE.RingGeometry(0.88, 1, 32, 1).rotateX(-Math.PI / 2);
     ringGeo.deleteAttribute('uv');
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true });
@@ -65,9 +65,10 @@ export class RiverFish {
       const wag = C.wag[0] * Math.sin(t * C.wag[1] * (0.6 + 0.6 * Math.min(1, p ? p.speed : o.speed)) + f.wag);
       Q.setFromAxisAngle(UP, (p ? p.yaw : o.yaw) + wag); P.set(vx, Math.max(y, water - sp.h * 0.4), vz); S.set(sp.w * wide, sp.h * ys, sp.len);
       this.fish.setMatrixAt(n, M.compose(P, Q, S));
-      tint.setHex(sp.color).multiplyScalar(C.look.shade + (1 - C.look.shade) * up).lerp(deepTone, C.murk * Math.max(0, deep) * (1 - up));
+      const fade = THREE.MathUtils.smoothstep(deep, C.look.clearDepth, 1) * (1 - up);
+      tint.setHex(sp.color).multiplyScalar(C.look.shade + (1 - C.look.shade) * up).lerp(deepTone, C.look.deepTint * fade);
       this.fish.setColorAt(n, tint);
-      this.fish.geometry.attributes.fishKind.setXY(n,f.species,f.wag);
+      this.fish.geometry.attributes.fishKind.setXYZ(n, f.species, f.wag, (1 - C.look.deepOpacity) * fade);
       this.shown.push({ id, born: f.born, species: sp.name, x: o.x, y: o.y, z: o.z, rise: o.rise, drawnY: P.y,
         ...((so.x || so.y || so.z) && { school: [so.x, so.y, so.z] }), ...(p?.hold > 0 && { hold: p.hold }), ...(p?.take > 0 && { take: p.take }) });
       n++;
