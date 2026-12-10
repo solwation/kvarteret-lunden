@@ -348,7 +348,18 @@ These follow [COORDINATION.md](shared/COORDINATION.md), not the phase hooks.
 
 ## Shared version and maintenance
 
-Shared release: **v0.17.0**, commit **c89a738ae9ef843ad30df524b8ff9629fca902d0**. Imported with
+Shared release: **v0.17.1**, commit **15efb27be2d46d47dc684ac7dd83a42cc43d7ef8**. Imported with
+`git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 15efb27be2d46d47dc684ac7dd83a42cc43d7ef8 --squash`
+in [public #365](https://github.com/solwation/kvarteret-lunden/issues/365), paired with
+[original #2976](https://github.com/solwation/lunden-3d-apartment/issues/2976).
+The [reviewed v0.17.0..v0.17.1 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/c89a738ae9ef843ad30df524b8ff9629fca902d0...15efb27be2d46d47dc684ac7dd83a42cc43d7ef8)
+specifies when the conductor reconciles a parent's work label with its active or
+`integration-ready` children (upstream #97). It fits the parent's existing lifecycle in
+[active claims](#active-claims-across-both-repositories). The Issueflow snapshot matches
+`0e712c346c7689dd3e00db04fbe00d86090d5908` byte for byte. The stable release and tag
+were checked on 2026-12-10.
+
+Previous shared release: **v0.17.0**, commit **c89a738ae9ef843ad30df524b8ff9629fca902d0**. Imported with
 `git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git c89a738ae9ef843ad30df524b8ff9629fca902d0 --squash`
 in [public #364](https://github.com/solwation/kvarteret-lunden/issues/364), paired with
 [original #2705](https://github.com/solwation/lunden-3d-apartment/issues/2705) (the original

@@ -195,6 +195,14 @@ Fresnelvägd himmelsreflektion, mörkare/grönare strandton och nedströms driva
 (*guess*). Publiken saknar dygnscykel/`wetground`: egen fast himmel (bakgrund/hemisfärljus) och egen krusningsklocka (`stepRiverFlow`). Ingen ny draw,
 textur eller pass. [Verifiering och bilder](verification/342/README.md).
 
+## Orkesterkärnan v0.17.1, #365
+
+Gemensamt underhåll med [original #2976](https://github.com/solwation/lunden-3d-apartment/issues/2976).
+Den exakta [kärnversionen v0.17.1](https://github.com/solwation/dirigenten-och-orkestern/releases/tag/v0.17.1)
+har källrevision `15efb27be2d46d47dc684ac7dd83a42cc43d7ef8`. Dirigenten stämmer av förälderns arbetsetikett när ett barn
+slutar bearbetas och vid kökontroller. Etiketten tas bort när föräldern är ledig och
+inget barn är aktivt eller väntar på integration.
+
 ## Orkesterkärnan v0.17.0, #364
 
 Gemensamt underhåll med [original #2705](https://github.com/solwation/lunden-3d-apartment/issues/2705).
