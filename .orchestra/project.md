@@ -348,7 +348,16 @@ These follow [COORDINATION.md](shared/COORDINATION.md), not the phase hooks.
 
 ## Shared version and maintenance
 
-Shared release: **v0.18.0**, commit **e55c9e2c683fd58717602747c681d299e0c62c1d**. Imported with
+Shared release: **v0.18.1**, commit **7e0fcb6394c49dfd074a1f2fcecd0b8912c1cc9a**. Imported with
+`git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 7e0fcb6394c49dfd074a1f2fcecd0b8912c1cc9a --squash`
+in [public #370](https://github.com/solwation/kvarteret-lunden/issues/370), paired with
+[original #3123](https://github.com/solwation/lunden-3d-apartment/issues/3123).
+The [reviewed v0.18.0..v0.18.1 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/e55c9e2c683fd58717602747c681d299e0c62c1d...7e0fcb6394c49dfd074a1f2fcecd0b8912c1cc9a)
+keeps a session working on a low quota and has it schedule its own resume before a quota pause
+([rule](shared/COORDINATION.md#pause-and-resume-when-model-quota-runs-out), upstream #99).
+The Issueflow snapshot remains byte-identical. The stable release and tag were checked on 2026-12-14.
+
+Previous shared release: **v0.18.0**, commit **e55c9e2c683fd58717602747c681d299e0c62c1d**. Imported with
 `git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git e55c9e2c683fd58717602747c681d299e0c62c1d --squash`
 in [public #368](https://github.com/solwation/kvarteret-lunden/issues/368), paired with
 [original #3102](https://github.com/solwation/lunden-3d-apartment/issues/3102).
