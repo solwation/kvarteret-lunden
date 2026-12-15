@@ -32,6 +32,7 @@ import { surroundingsParts, terrainNorth } from './surroundings.js';
 import { Roofs, wallRect } from './roofs.js';
 import { buildStandardInterior, batchFronts } from './standardinterior.js';
 import { VisitUnit } from './visitunit.js';
+import { reflectors } from './reflections.js';
 import { L1201_PLAN } from './l1201plan.js';
 import { parquetSurface } from './parquet.js';
 import { paintSurface } from './paintsurface.js';
@@ -926,7 +927,9 @@ function buildVisitFlat(plan, U, ox) {
   const how = { standard: true, mats: SM, ox, oz,
     ...(own ? { levels: L, hole: P.hole, windows: P.windows, soffits: P.soffits, extDoorHead: P.extDoorHead, kitchen: P.kitchen }
       : { opening: slabOpening(STAIR.hole, plan.floors) }) }; // (L1201's own hole already meets its walls, #1119)
+  const mirrors0 = reflectors().length;
   const l0 = buildLevel(lower, 0, group, how), l1 = buildLevel(upper, 1, group, how);
+  for (const m of reflectors().slice(mirrors0)) m.level = `${U.id}:${m.level}`; // its mirrors go by its own floors (#369)
   const map = own ? stairMap(P, L) : null;
   if (own) buildOwnStructure(group, lower, upper, l1, P, L, map); else buildStructure(group, lower, l1, W, D, SM, how.opening);
   const doors = [...l0.doors, ...l1.doors], lids = [...l0.lids, ...l1.lids, ...l0.appliances, ...l1.appliances];

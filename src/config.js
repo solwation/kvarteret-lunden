@@ -4402,6 +4402,11 @@ export const ROOF_STEAM = {
   outletLift: 0.04, color: [0.9, 0.92, 0.94], edge: [0.55, 0.6, 0.66],
 };
 
+// Public #369: mirror images (reflections.js, the original's QUALITY.mirrorEvery idea without its quality levels): a mirror
+// in view redraws its image every `every` frames (`phone`: the lowMemory profile, *guess*: halves the extra pass there);
+// `?nomirror` or `?quality=0` leave every mirror without an image, as before.
+export const MIRROR_IMAGE = { every: 1, phone: 2 };
+
 // Public #334: fixed-fitting room reflections; original #2151 (7adb45fd), neutral public loop.
 export const ROOM_PROBE = {
   size: 64, far: 18, near: .05, height: 1.3, facesPerFrame: 1, keep: 6, settle: .6, check: .25,

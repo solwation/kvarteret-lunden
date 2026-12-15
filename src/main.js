@@ -1,6 +1,6 @@
 import {RoomProbe, probeZone} from './roomprobe.js';
-import {reflectors} from './reflections.js';
-import {ROOM_PROBE} from './config.js';
+import {reflectors, updateReflections} from './reflections.js';
+import {ROOM_PROBE, MIRROR_IMAGE} from './config.js';
 import {finishStartupCaches} from './startupcache.js';
 import * as THREE from 'three';
 import { hazeState, applyHaze } from './aerialhaze.js'; // #314 (original #2100): patches three's fog chunks at import, before any program compiles
@@ -62,6 +62,8 @@ const [windForce, windTime] = (debugParams.get('wind') ?? '').split(',').map((v)
 let windSoundT = 0;
 const siteWind = new SiteWind(null, { force: windForce, time: windTime });
 let roomProbe, probeHome, probeRoom = null, probeClock = ROOM_PROBE.check, probeReady = false;
+let mirrorFrame = 0; // #369
+const mirrorOff = debugParams.has('nomirror') || debugParams.get('quality') === '0', mirrorEvery = lowMemory ? MIRROR_IMAGE.phone : MIRROR_IMAGE.every;
 const ray = new THREE.Raycaster(), centre = new THREE.Vector2();
 const points = new THREE.Group();
 const clock = new THREE.Clock();
@@ -286,7 +288,7 @@ async function init() {
   $('place-toggle').disabled = false;
   // Keep model access local for diagnostics, without a service connection.
   const siteInstances = lowMemory ? null : installSiteInstanceBatch(renderer, scene);
-  window.lundenViewer = {roofSteam, roomProbe, startupCache,intervals, colorFrustum, siteInstances, phoneFrustum, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, squirrels, ambientBalloon, world, navigation, camera, renderer, scene, moveTo, locations, easeLook, touchLayout};
+  window.lundenViewer = {roofSteam, roomProbe, reflectors, startupCache,intervals, colorFrustum, siteInstances, phoneFrustum, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, squirrels, ambientBalloon, world, navigation, camera, renderer, scene, moveTo, locations, easeLook, touchLayout};
   window.kvarteretStartup?.finish();
   $('start').disabled = false; $('start').textContent = 'Börja utforska →';
   status('Dator och mobil · Ingen inloggning');
@@ -389,6 +391,11 @@ function frame() {
       : probeZone(navigation.pos, unit ? navigation.unitLevel : navigation.level, probeHome, unit);
   }
   roomProbe.update(dt, probeRoom, 'public-day', 1, probeReady && (!renderer.shadowMap.enabled || !renderer.shadowMap.needsUpdate));
+  // #369: at most one mirror reflects (the nearest in view, reflections.js); none outdoors, and a visited flat's mirrors go
+  // by its own floor (`L1004:1`), L1007's by the visitor's level. Shadow-redraw frames keep the last image.
+  const unit = navigation.unit, indoors = !navigation.aloft && !navigation.below && !navigation.inCore;
+  const mirrorLevel = unit ? `${unit.id}:${unit.levelAt(navigation.pos.y)}` : indoors && navigation.inFootprint() ? navigation.level : -1;
+  updateReflections(camera, mirrorLevel, !mirrorOff && probeReady, renderer.shadowMap.needsUpdate || ++mirrorFrame % mirrorEvery !== 0);
   const renderStart = measured ? performance.now() : 0;
   renderer.render(scene,camera);
   probeReady = true;

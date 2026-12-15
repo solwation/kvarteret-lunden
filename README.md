@@ -433,3 +433,9 @@ rumsbild (#334). En kubsida tas per bildruta vid behov; sex rum kan återanvänd
 Mobilens lågminnesläge tar bara en rumsbild. `?quality=0` eller `?noprobe` behåller
 utseendet utan dessa reflektioner. Färg/finish är modellens befintliga val, inte
 verifierad standard för alla bostäder. [Urval, verifiering och begränsningar](docs/verification/334/README.md).
+
+Badrumsspeglarna i besökslägenheterna L1004 och L1201 visar en spegelbild av rummet (#369), och L1007:s
+speglar använder samma lösning. Högst en spegel speglar åt gången: den närmaste man tittar på inom 4 m, i
+lägenheten och på våningen man står på. När ingen spegel syns ritas ingen extra bild; utomhus aldrig.
+Lågminnesläget ritar spegelbilden varannan bildruta. `?nomirror` eller `?quality=0` lämnar speglarna
+utan spegelbild. [Verifiering och bilder](docs/verification/369/README.md).

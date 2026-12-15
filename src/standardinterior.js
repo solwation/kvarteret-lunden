@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STANDARD as S, KITCHEN as K, LAUNDRY_SINK, INTERACTION_OUTLINE } from './config.js';
 import { Batch, std, frame, slabWithHole, sinkBowl, mixer, glassPanel, showerSet, tileWalls, skirting, doorwayTiles, shell, openFront, floorDrain, showerDrainAt, laundryDrainAt } from './interior.js';
 import { tileMaterial } from './tilesurface.js';
+import { addReflector } from './reflections.js';
 
 // Peab's standard finish for a visitable flat (#574, STANDARD in config): the fixed kitchen, laundry and wet rooms of the
 // floor plan — built where the plan's cabinet and fixture rectangles are, merged into one mesh per material. The kitchen's
@@ -363,7 +364,7 @@ function laundry(B, floor, room, y0, handled) {
 
 /** A wet room laid out from its plan (#573): the vanity on whichever wall its sink touches, the shower's glass on its
  * open sides and a slide-bar shower set on the wall across from the opening, washer / dryer where drawn. */
-function wetRoom(B, floor, room, y0, handled) {
+function wetRoom(B, floor, room, y0, handled, group) {
   const rects = [], near = (a, b) => Math.abs(a - b) < 0.1;
   const sinkF = floor.fixtures.find((f) => f.kind === 'sink' && inside(f, room));
   const shower = floor.fixtures.find((f) => f.kind === 'shower' && inside(f, room));
@@ -379,6 +380,7 @@ function wetRoom(B, floor, room, y0, handled) {
     B.box(r.x0 - 0.005, r.x1 + 0.005, r.z0, r.z1, y0 + 0.76, y0 + 0.86, M.porcelain);
     mixer(B, wx + s * 0.06, cz, y0 + 0.86, [s, 0], M.chrome, { h: 0.14, r: 0.05, tube: 0.009 });
     B.box(Math.min(wx, wx + s * 0.007), Math.max(wx, wx + s * 0.007), cz - w / 2 + 0.05, cz + w / 2 - 0.05, y0 + 1.15, y0 + 1.95, M.mirror);
+    mirrorImage(group, wx + s * 0.007, cz, w - 0.1, y0, s, room.level);
     rects.push(r);
   }
   if (shower) {
@@ -404,8 +406,20 @@ function wetRoom(B, floor, room, y0, handled) {
   return rects;
 }
 
-function bathroom(B, floor, room, y0, handled) {
-  if (room.generic) return wetRoom(B, floor, room, y0, handled);
+/** The mirror's image (#369): the shared reflector (reflections.js `addReflector`, one active mirror at most, none drawn
+ * while no mirror is in view) over the plain mirror's glass, 0.8 m tall from 1.15 m, `w` wide, its face at x = `face`
+ * looking `s` (+1: +x). Its level is the flat's level index; world.js `buildVisitFlat` adds the flat's id, so a mirror is
+ * picked by the visited flat's own floor (the visitor's L1007 level does not apply there). */
+function mirrorImage(group, face, cz, w, y0, s, level) {
+  const holder = new THREE.Group();
+  holder.position.set(face, y0 + 1.55, cz);
+  holder.rotation.y = s * Math.PI / 2; // local +z → world +x / -x
+  group.add(holder);
+  addReflector(holder, new THREE.PlaneGeometry(w, 0.8), { level, name: 'badrumsspegel' });
+}
+
+function bathroom(B, floor, room, y0, handled, group) {
+  if (room.generic) return wetRoom(B, floor, room, y0, handled, group);
   const rects = [];
   const sinkF = floor.fixtures.find((f) => f.kind === 'sink' && inside(f, room));
   const shower = floor.fixtures.find((f) => f.kind === 'shower' && inside(f, room));
@@ -420,6 +434,7 @@ function bathroom(B, floor, room, y0, handled) {
     B.box(r.x0 + 0.12, r.x1 - 0.05, cz - w / 2 + 0.06, cz + w / 2 - 0.06, y0 + 0.86, y0 + 0.862, M.chrome); // the bowl's rim
     mixer(B, r.x0 + 0.06, cz, y0 + 0.86, [1, 0], M.chrome, { h: 0.14, r: 0.05, tube: 0.009 });
     B.box(room.x0 + 0.005, room.x0 + 0.012, cz - w / 2 + 0.05, cz + w / 2 - 0.05, y0 + 1.15, y0 + 1.95, M.mirror);
+    mirrorImage(group, room.x0 + 0.012, cz, w - 0.1, y0, 1, room.level);
     rects.push(r);
   }
   if (shower) {
@@ -444,7 +459,7 @@ export function buildStandardInterior(group, floor, li, y0, yC, wallBoxes, handl
   const tiled = f.tiled.filter((r) => r.level === li).map((r) => ({ ...r, floor: 'wet', generic: !!fit }));
   for (const room of tiled) {
     B.box(room.x0, room.x1, room.z0, room.z1, y0 + 0.001, y0 + 0.004, M.wet);
-    if (room.wallTile) { tileWalls(B, room, wallBoxes, y0, room.wallTile, M.wetWall); rects.push(...bathroom(B, floor, room, y0, handled)); }
+    if (room.wallTile) { tileWalls(B, room, wallBoxes, y0, room.wallTile, M.wetWall); rects.push(...bathroom(B, floor, room, y0, handled, group)); }
     else rects.push(...laundry(B, floor, room, y0, handled));
   }
   doorwayTiles(B, tiled, doorways, y0, { wet: M.wet });

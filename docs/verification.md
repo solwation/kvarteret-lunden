@@ -19,6 +19,12 @@ konkret materiell risk; ta bara om felaktiga kamerapositioner. Befintliga snabba
 `npm run test:node`, alla Nodetester utom de som startar en webbläsare (#357); dokument kräver ingen ny
 livebrowserkontroll av oförändrad app.
 
+## Spegelbild i besökslägenheternas speglar, #369
+
+`tools/mirror369browser.cjs` i den riktiga publika appen: de fyra badrumsspeglarna i L1004 och L1201 speglar en i taget, bara på
+lägenhetens eget plan; vänd bort och utomhus är ingen aktiv och ritanropen är desamma som med `?nomirror`. npm test/test:node/build
+gröna. [Bilder, mätvärden och gränser](verification/369/README.md).
+
 ## Diskret ånga från skorstenar och takhuvar i kyla, #345
 
 Fem Nodefall (`tools/roofsteamtest.mjs`) och en egen faktisk browser (`tools/roofsteam345browser.cjs`): 49 befintliga utlopp,
