@@ -1,5 +1,14 @@
 # Förbättringar från originalet
 
+## Skarpa spegelbilder, #371
+
+Granskad originalkälla `8d9fd6da7083e7723c18ea9ad488200299a9f008`
+([original #3138](https://github.com/solwation/lunden-3d-apartment/issues/3138)).
+Överfört: `mirrorRect` och den beskurna spegelpassagen i `src/reflections.js`, `MIRROR_VIEW` i `src/config.js`.
+Anpassat: fast tak 1024² (512² i lågminnesläget) i stället för originalets kvalitetsnivåer. Originalets
+skärmutgångsväg för telefoner och immade speglar finns inte här och importeras inte.
+Kontroller: `npm test`, `npm run test:node`, `npm run build` och [webbläsarkontrollen](verification/371/README.md).
+
 ## Hisskorgens golv i Hus A, B och C, #363
 
 Granskad originalkälla `42ca0da1ece5108e16586cd9f6d2e1394f923a9b`

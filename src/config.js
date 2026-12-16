@@ -4408,6 +4408,10 @@ export const ROOF_STEAM = {
 export const MIRROR_IMAGE = { every: 1, phone: 2 };
 
 // Public #334: fixed-fitting room reflections; original #2151 (7adb45fd), neutral public loop.
+// Upstream #3138 (solwation/lunden-3d-apartment 8d9fd6da7): the one live mirror image (reflections.js) is the nearest
+// mirror whose glass is on screen within `maxDist` m (was 4; 6 reaches the living room's round mirror from across the
+// room). *guess*; the pass's cost scales with the mirror's size on screen, so a far mirror is cheap.
+export const MIRROR_VIEW = { maxDist: 6 };
 export const ROOM_PROBE = {
   size: 64, far: 18, near: .05, height: 1.3, facesPerFrame: 1, keep: 6, settle: .6, check: .25,
   bands: [.06, .3, .7], margin: .03, minLevel: 1, paintedNight: .3,
