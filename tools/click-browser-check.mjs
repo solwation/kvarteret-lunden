@@ -7,17 +7,23 @@ const errors=[],results=[];
 try{
  const page=await browser.newPage({viewport:{width:1000,height:700}});page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);await page.waitForFunction(()=>window.lundenViewer?.renderer.info.render.frame>0,null,{timeout:120000});
- // SwiftShader renders the full scene behind the welcome screen at well under 1 fps, which starves
- // Playwright's frame-based actionability checks; pause the loop like the other browser checks do.
- await page.evaluate(()=>window.lundenViewer.renderer.setAnimationLoop(null));
+ // Keep focus updates running until the door is recognised, skipping costly draws as on mobile.
+ await page.evaluate(()=>{const r=window.lundenViewer.renderer;window.qaRender=r.render;r.render=()=>{};});
  await page.locator('#start').click();await page.waitForFunction(()=>document.pointerLockElement===window.lundenViewer.renderer.domElement);
  await page.evaluate(()=>{
-  const {world,navigation:n,camera,renderer}=window.lundenViewer;renderer.setAnimationLoop(null);
+  const {world,navigation:n,camera}=window.lundenViewer;
   const d=world.doors.find(d=>d.kind==='swing'&&d.object.position.y<1);
   const p=d.object.position.clone();p.x=d.hinge[0]+Math.sin(d.angle)*d.len/2;p.z=d.hinge[1]+Math.cos(d.angle)*d.len/2;p.y=1.1;
   n.teleport(p.x+Math.cos(d.angle),0,p.z-Math.sin(d.angle));camera.lookAt(p);camera.updateMatrixWorld(true);window.lundenViewer.scene.updateMatrixWorld(true);window.qaDoor=d;
-  renderer.render(window.lundenViewer.scene,camera);
  });
+ await page.waitForFunction(()=>document.getElementById('prompt').textContent.startsWith('Öppna'));
+ await page.evaluate(()=>{
+  const {renderer,scene,camera}=window.lundenViewer;
+  renderer.setAnimationLoop(null);renderer.render=window.qaRender;renderer.render(scene,camera);
+ });
+ assert.equal(await page.locator('#crosshair').isVisible(),true);
+ assert.equal(await page.getByRole('status').filter({hasText:/^Öppna/}).evaluate(el=>getComputedStyle(el).clipPath),'inset(50%)');
+ await page.screenshot({path:out+'/door.png'});results.push('crosshair visible, action announced only to screen readers');
  const target=()=>page.evaluate(()=>window.qaDoor.target);
  const closed=await target();await page.mouse.click(500,350);assert.notEqual(await target(),closed,'native locked mouse click opens aimed door');
  await page.mouse.click(500,350);assert.equal(await target(),closed,'next click closes door');results.push('primary click opens and closes real aimed door');

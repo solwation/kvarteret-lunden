@@ -368,7 +368,9 @@ function frame() {
   if (active) {
     focus = aimed();
     const label = focus ? `${focus.press ? (focus.verb ?? 'Tryck på') : focus.isOpen ? 'Stäng' : 'Öppna'} ${focus.name ?? 'dörren'}` : '';
-    $('prompt').textContent = touch || measuring ? '' : label ? `Klicka eller E · ${label}` : '';
+    // Keep the action available to screen readers without repeating it on every frame.
+    const prompt = $('prompt'), announcement = touch || measuring ? '' : label;
+    if (prompt.textContent !== announcement) prompt.textContent = announcement;
     $('action').hidden = !touch || !focus || measuring;
     $('action').textContent = label;
     const visited = world.unitAt(navigation.pos.x, navigation.pos.z, navigation.pos.y);

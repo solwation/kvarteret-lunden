@@ -1,5 +1,15 @@
 # Förbättringar från originalet
 
+## Mittprick utan knapptext, #372
+
+Granskad originalkälla [`54265a4d4fb9ed96f92b9336fee24aa3b78ae47b`](https://github.com/solwation/lunden-3d-apartment/commit/54265a4d4fb9ed96f92b9336fee24aa3b78ae47b)
+([original #3154](https://github.com/solwation/lunden-3d-apartment/issues/3154)).
+Visningens egen statusrad i `src/main.js` och `style.css` ger skärmläsare handlingens namn när målet ändras.
+Vid mittpricken syns ingen uppmaning. Mus, E, pekknapp, hjälp och mätning använder samma kod som tidigare.
+Inga nya beroenden, nätanrop, lagringsnycklar eller spelinslag.
+Webbläsarprovet i `tools/click-browser-check.mjs` kontrollerar en dörr i fokus på dator och pekskärm.
+[Dator](verification/372/door.png) och [pekskärm](verification/372/mobile.png) efter ändringen.
+
 ## Skarpa spegelbilder, #371
 
 Granskad originalkälla `8d9fd6da7083e7723c18ea9ad488200299a9f008`
