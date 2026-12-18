@@ -1,5 +1,16 @@
 # Förbättringar från originalet
 
+## Snabbare beräkningar vid Höje å, #373
+
+Granskad [originalkälla 6325899e6](https://github.com/solwation/lunden-3d-apartment/commit/6325899e6bcd96d31049210d70a2ab58150e9764)
+([original #3170](https://github.com/solwation/lunden-3d-apartment/issues/3170)).
+Endast förberedelsen av fasta åsträckor och sökningen i `src/riverbridge.js` är överförda.
+Visningens startcache, data och beroenden är oförändrade. Inga nya nätanrop eller lagringsnycklar.
+Alla 129 356 provsvar matchade den publika koden i 3f617fb. Medianen för 32 339 uppslag
+i Node 24 sjönk från 150 till 71 ms under sju omgångar på en Surface.
+[Ån vid gångbron](verification/373/river.png) i Chromium, 960 × 540, med även vägändringen
+i #374 inläst lokalt. Inga externa anrop eller grafikavbrott under provet.
+
 ## Mittprick utan knapptext, #372
 
 Granskad originalkälla [`54265a4d4fb9ed96f92b9336fee24aa3b78ae47b`](https://github.com/solwation/lunden-3d-apartment/commit/54265a4d4fb9ed96f92b9336fee24aa3b78ae47b)
