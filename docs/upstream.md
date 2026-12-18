@@ -1,5 +1,18 @@
 # Förbättringar från originalet
 
+## Tegel upp till taket på L-husets gavlar, #375
+
+Granskad [originalkälla 2b9c0e8d3](https://github.com/solwation/lunden-3d-apartment/commit/2b9c0e8d331690319a5037a0d96a0b7e47ac7c4f)
+([original #3177](https://github.com/solwation/lunden-3d-apartment/issues/3177)).
+Båda gavlarna i `src/exterior.js` får tegel från bröstningens ovankant till taket.
+De två ytorna möts utan överlapp. Långsidornas puts, fönster, terrasser och räcken
+är oförändrade. Inga nya beroenden eller ändringar av lagring eller nätanrop.
+
+I komponentprovet med förenklade öppningar på långsidorna gav sex strålar på
+9,60, 9,80 och 12,30 m en enda tegelträff var. Övriga 2 303 geometrier i provet
+matchade d8d2cd8. I Chromium, 960 × 650, visades [östra](verification/375/east.png)
+och [västra](verification/375/west.png) gaveln utan sidfel, externa anrop eller grafikavbrott.
+
 ## Färre höjdprov längs vägarna, #374
 
 Granskad [originalkälla f8e061896](https://github.com/solwation/lunden-3d-apartment/commit/f8e061896082616ff54d189dead1e6aa46d0062b)
