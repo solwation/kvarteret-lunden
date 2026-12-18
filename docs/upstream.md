@@ -1,5 +1,17 @@
 # Förbättringar från originalet
 
+## Färre höjdprov längs vägarna, #374
+
+Granskad [originalkälla f8e061896](https://github.com/solwation/lunden-3d-apartment/commit/f8e061896082616ff54d189dead1e6aa46d0062b)
+([original #3171](https://github.com/solwation/lunden-3d-apartment/issues/3171)).
+Endast `terrainCuts` i `src/roads.js` är överförd. Varje vägbits provhöjder återanvänds
+inom samma beräkning. Samma gräns på 1 cm, inga nya beroenden eller lagrade data.
+De 7 954 trianglarna på 13 vägar matchade 3f617fb exakt. Antalet höjdanrop sjönk
+från 2 240 800 till 350 620. Medianen för att bygga dessa vägstycken i Node 24 på
+Surface var 1 368 respektive 615 ms under sju omgångar i växlande ordning.
+[Sankt Lars väg](verification/374/road.png) i Chromium, 960 × 540 med ändringen
+för #373. Inga externa anrop, sidfel eller grafikavbrott under provet.
+
 ## Snabbare beräkningar vid Höje å, #373
 
 Granskad [originalkälla 6325899e6](https://github.com/solwation/lunden-3d-apartment/commit/6325899e6bcd96d31049210d70a2ab58150e9764)
