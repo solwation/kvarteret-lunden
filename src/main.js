@@ -10,7 +10,7 @@ import { loadingStep, loadingYield } from './loadingstep.js';
 import { Navigation } from './navigation.js';
 import { fetchStartupJSON } from './startup.js';
 import { VERSION, takeResume, watchUpdates, saveResume, claimContextReload } from './updates.js';
-import { reloadOnContextRestore, lowMemory } from './lowmemory.js';
+import { reloadOnContextRestore, lowMemory, freeSceneGeometryCopies } from './lowmemory.js';
 import { installTightFrustum } from './tightfrustum.js';
 import { installSiteInstanceBatch } from './siteinstancebatch.js';
 import { SiteWind, siteWind as windState } from './sitewind.js';
@@ -197,7 +197,7 @@ async function init() {
   const colorFrustum = installTightFrustum(renderer);
   const phoneFrustum = lowMemory ? colorFrustum : null;
   $('viewer').append(renderer.domElement);
-  // Phone (#38): a restored WebGL context re-uploads the geometry and canvases freed after upload as empty buffers, so the
+  // #38 (desktops too since #378): a restored WebGL context re-uploads the geometry and canvases freed after upload as empty buffers, so the
   // page reloads instead, back at the same place and view. A second restore within 60 s asks for one tap instead (no loop).
   const glReload = () => { if (ready) saveResume(viewSnapshot()); location.reload(); };
   $('gl-lost-reload').addEventListener('click', glReload);
@@ -305,6 +305,7 @@ async function init() {
     $('help-dialog').addEventListener('close', () => intervals.note({ paused: true }));
     intervals.start();
   }
+  freeSceneGeometryCopies(scene, renderer); // #378 (original #3320): normals / uv / colours leave the CPU after their first upload, also on desktops
   renderer.setAnimationLoop(frame);
   watchUpdates({
     snapshot: viewSnapshot,

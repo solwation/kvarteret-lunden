@@ -19,6 +19,12 @@ konkret materiell risk; ta bara om felaktiga kamerapositioner. Befintliga snabba
 `npm run test:node`, alla Nodetester utom de som startar en webbläsare (#357); dokument kräver ingen ny
 livebrowserkontroll av oförändrad app.
 
+## Geometrikopior släpps även på dator, #378
+
+`tools/geofree378browser.cjs` med fryst klocka genom alla tolv platser, med och utan `&keepgeo`: CPU-geometrikopior
+102,5 → 50,8 MB på dator och 93,5 → 46,3 MB i telefonprofil, samma ritanrop och samma bild. Ingen kanarierapport
+och ingen läsning av frigjorda attribut. `tools/desktopgeofree.test.mjs`. [Bilder och mätvärden](verification/378/README.md).
+
 ## Spegelbild i besökslägenheternas speglar, #369
 
 `tools/mirror369browser.cjs` i den riktiga publika appen: de fyra badrumsspeglarna i L1004 och L1201 speglar en i taget, bara på

@@ -27,6 +27,7 @@ function mergedRig(p){
   const [by,bl]=o===p.parts.tail&&p.tailBend?p.tailBend:[0,0],bend=(by||bl)&&src.attributes.uv;
   for(let i=0;i<len;i++){const j=idx?idx.getX(i):i;v.fromBufferAttribute(src.attributes.position,j);n.fromBufferAttribute(src.attributes.normal,j);if(bend){const u=bend.getX(j);bendPoint(v,by,bl,u);bendPoint(n,by,bl,u);}v.applyMatrix4(o.matrixWorld);n.applyMatrix3(normal).normalize();if(!visible)v.set(0,0,0);g.attributes.position.setXYZ(start+i,v.x,v.y,v.z);g.attributes.normal.setXYZ(start+i,n.x,n.y,n.z);g.attributes.color.setXYZ(start+i,o.material.color.r,o.material.color.g,o.material.color.b);}}
   g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;};
+ g.userData.keepCpu=true; // #378: write() rewrites normals after the first draw, so they must stay on the CPU
  write();g.computeBoundingSphere();return {geometry:g,write,parts};
 }
 

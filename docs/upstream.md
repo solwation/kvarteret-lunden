@@ -1,5 +1,27 @@
 # Förbättringar från originalet
 
+## Geometrikopior släpps efter uppladdning i hela scenen, #378
+
+Granskad [originalkälla b5202a0ca](https://github.com/solwation/lunden-3d-apartment/commit/b5202a0caab34d76c72f5b3b37ffca3d29a36135)
+([original #3320](https://github.com/solwation/lunden-3d-apartment/issues/3320)).
+`src/main.js` anropar nu `freeSceneGeometryCopies(scene, renderer)` precis före animationsloopen. Det publika
+repot hade funktionen men inget produktionsanrop (se #256 nedan). Normaler, uv, vertexfärger och växtvind lämnar
+därför CPU-minnet efter första uppladdningen, på dator och telefon. `position` och `index` finns kvar för
+strålar, gångyta och kanter. Telefoner packar dessutom normalerna till 4 byte. Datorer behåller flyttalsnormaler
+som i originalet. `freeGeometryAfterUpload` (även `merge.js`) gäller nu dator också. `reloadOnContextRestore`
+laddar om även en dator efter en återställd WebGL-kontext. `&keepgeo` stänger av allt för A/B-prov.
+
+Genomgången av publika moduler som läser vertexdata efter första ritningen hittade ett fall. Utomhuskatternas
+sammanslagna rigg (`src/outdoorcats.js` `mergedRig`) skriver om normaler varje bildruta och har nu `keepCpu`.
+Ankornas kölvatten, ponnyandedräkten, ådriften, takångan och hjärtana har dynamiska attribut eller är punktmoln
+och hoppas redan över. `visitunit`, `walksupport`, arkitekturkanterna och södra markens färgfilter läser bara
+under bygget. Inga nya beroenden, nätanrop eller lagringsnycklar.
+
+Promenad med fryst klocka genom alla tolv platser i Chromium/SwiftShader (`tools/geofree378browser.cjs`):
+geometrikopior 102,5 → 50,8 MB på dator och 93,5 → 46,3 MB i telefonprofil, med samma ritanrop och trianglar.
+Det kom ingen kanarierapport, ingen läsning av frigjorda attribut och inga sidfel. Mätvärden och bilder finns i
+[verifieringen](verification/378/README.md).
+
 ## Tegel upp till taket på L-husets gavlar, #375
 
 Granskad [originalkälla 2b9c0e8d3](https://github.com/solwation/lunden-3d-apartment/commit/2b9c0e8d331690319a5037a0d96a0b7e47ac7c4f)
@@ -967,7 +989,7 @@ förs över till publicens befintliga `packNormals` i `src/lowmemory.js`. Nollno
 delning, undantag, positions-/UV-/indexdata och 4 byte per vertex behålls.
 Ingen ny biblioteksversion eller beroendekedja införs.
 
-Publicens `freeSceneGeometryCopies` har **inget produktionsanrop**. Detta är förebyggande
+Publicens `freeSceneGeometryCopies` hade då **inget produktionsanrop** (sedan #378 anropas den, och telefoner packar normalerna). Detta var förebyggande
 underhåll av hjälpfunktionen; global packning aktiveras inte. De anonyma katternas
 befintliga `mergedRig` normaliserar redan sina normaler. Direkta prov använder endast
 generiska vektorer och den egna anonyma kattproducenten, utan originalets modeller eller

@@ -22,7 +22,7 @@ export function freeCanvasAfterUpload(tex) {
   return tex;
 }
 
-/** `&keepgeo` keeps the CPU copies on a phone (A/B comparison of #628 step 4). */
+/** `&keepgeo` keeps the CPU copies (A/B comparison of #628 step 4; desktops too since #378, original #3320). */
 const KEEP_GEO = typeof location !== 'undefined' && /[?&]keepgeo\b/.test(location.search);
 const GEO_FREE = ['normal', 'uv', 'uv1', 'color', 'plantWind'];
 const noop = () => {};
@@ -56,7 +56,8 @@ function canary() {
 }
 /**
  * Free a geometry's CPU copies once they are on the GPU (#628 step 4). three keeps every vertex attribute array for as
- * long as the geometry lives (the phone profile held ~138 MB); phones only, desktop is untouched. Only the attributes the
+ * long as the geometry lives (the phone profile held ~138 MB; desktops too since #378, original #3320, without the phone's
+ * normal packing). Only the attributes the
  * shader reads and the CPU never does are released (`names`: normals, uv, vertex colours, plant-wind data); `position`
  * and `index` stay because raycasts, TriGrid, DetailCuller bounds and the architecture edges read them. After the upload
  * (three's `onUploadCallback`, fired once when the GL buffer is created) the array becomes an empty typed array of the
@@ -66,7 +67,7 @@ function canary() {
  * Returns `geo`.
  */
 export function freeGeometryAfterUpload(geo, names = GEO_FREE) {
-  if (!lowMemory || KEEP_GEO || !geo?.attributes || geo.userData.keepCpu) return geo;
+  if (KEEP_GEO || !geo?.attributes || geo.userData.keepCpu) return geo;
   if (Object.values(geo.attributes).some((a) => a.usage !== 35044)) return geo; // Dynamic attributes must remain available on the CPU.
   canary();
   for (const n of names) {
@@ -81,13 +82,14 @@ export function freeGeometryAfterUpload(geo, names = GEO_FREE) {
 }
 
 /**
- * Phone only (#38, from the original's reloadOnContextRestore at 903818f): the normals/uv freed after upload (#628) and the
+ * #38 (from the original's reloadOnContextRestore at 903818f): the normals/uv freed after upload (#628) and the
  * 1×1 canvases of `freeCanvasAfterUpload` re-upload empty once a lost WebGL context is restored, so meshes stop drawing and
  * walls look like see-through edges. Reload the page instead (`reload` keeps the place and view). `allow()` is the loop
- * guard: when it refuses (a second restore within 60 s), `onSkip` offers a tap-to-reload notice. Desktop is untouched.
+ * guard: when it refuses (a second restore within 60 s), `onSkip` offers a tap-to-reload notice. Desktops too since #378
+ * (original #3320): their geometry copies are freed as well; only `&keepgeo` (nothing freed) leaves a desktop as it was.
  */
 export function reloadOnContextRestore(canvas, {allow, reload, onSkip}) {
-  if (!lowMemory) return;
+  if (!lowMemory && KEEP_GEO) return; // #378: desktops free their geometry copies too, so they need the reload as well
   let lost = false;
   canvas.addEventListener('webglcontextlost', (e) => { lost = true; e.preventDefault(); }); // lets the browser restore it
   canvas.addEventListener('webglcontextrestored', () => {
@@ -100,15 +102,15 @@ export function reloadOnContextRestore(canvas, {allow, reload, onSkip}) {
 
 const handled = new WeakSet();
 /**
- * Phone only (#628 step 4): hook `freeGeometryAfterUpload` on every mesh geometry under `root`, so each one gives its
+ * Phones (#628 step 4) and desktops (#378, original #3320; without packing): hook `freeGeometryAfterUpload` on every mesh geometry under `root`, so each one gives its
  * normals / uv / vertex colours / plant-wind data back once it is on the GPU (also later, for things hidden until first
  * shown). Skipped: skinned meshes and morph targets (they are re-read), geometries with a dynamic attribute or a
  * `geometry.userData.keepCpu` flag (geometry that is rewritten or read after the build). Call it once the scene is built, before
  * the first draw (`renderer`: normals are only packed while it holds no geometry yet). Returns the number of geometries hooked.
  */
 export function freeSceneGeometryCopies(root, renderer) {
-  if (!lowMemory || KEEP_GEO) return 0;
-  const pack = !renderer || renderer.info.memory.geometries === 0; // nothing uploaded yet: replacing a normal attribute would leak its GL buffer otherwise
+  if (KEEP_GEO) return 0;
+  const pack = lowMemory && (!renderer || renderer.info.memory.geometries === 0); // phones only: desktops keep float normals (#378); nothing uploaded yet: replacing a normal attribute would leak its GL buffer otherwise
   let n = 0;
   root.traverse((o) => {
     const g = o.geometry;
@@ -124,7 +126,7 @@ export function freeSceneGeometryCopies(root, renderer) {
 
 const packed = new WeakMap();
 /**
- * Phone only: the normals as normalized signed bytes (4 per vertex, 4-byte aligned) instead of 3 floats: 12 → 4 bytes on the
+ * Phones only: the normals as normalized signed bytes (4 per vertex, 4-byte aligned) instead of 3 floats: 12 → 4 bytes on the
  * GPU. Normalize each direction first (#256, original #1875): r170 LatheGeometry can emit nonunit end normals. Zero normals stay zero.
  * The axis-aligned normals of boxes and planes are exact (±127/127); each unit component is off by < 0.4 %. MUST run before the
  * geometry's first upload (the old GL buffer of an uploaded attribute would leak) — `freeSceneGeometryCopies` runs before the
