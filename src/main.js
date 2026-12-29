@@ -10,7 +10,7 @@ import { loadingStep, loadingYield } from './loadingstep.js';
 import { Navigation } from './navigation.js';
 import { fetchStartupJSON } from './startup.js';
 import { VERSION, takeResume, watchUpdates, saveResume, claimContextReload } from './updates.js';
-import { reloadOnContextRestore, lowMemory, freeSceneGeometryCopies } from './lowmemory.js';
+import { reloadOnContextRestore, lowMemory, appleTouch, recoverGraphics, freeSceneGeometryCopies } from './lowmemory.js';
 import { installTightFrustum } from './tightfrustum.js';
 import { installSiteInstanceBatch } from './siteinstancebatch.js';
 import { SiteWind, siteWind as windState } from './sitewind.js';
@@ -190,8 +190,8 @@ function fit() {
 
 async function init() {
   await loadingStep('Startar 3D-grafiken', 0.1); // named steps on the card and for the startup guard in index.html (#37, #39)
-  renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.25 : 1.5));
+  renderer = new THREE.WebGLRenderer({antialias: !appleTouch, powerPreference: 'low-power'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, recoverGraphics ? 1 : touch ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   const colorFrustum = installTightFrustum(renderer);

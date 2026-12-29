@@ -13,11 +13,18 @@ export function saveResume(snapshot, version = VERSION) {
   try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({...snapshot, version, at:Date.now()})); } catch { /* Storage may be disabled; a fresh start still works. */ }
 }
 
-/** True (and remembered) when an automatic reload after a restored WebGL context is allowed now; false within 60 s of the last. */
+// #380: the recovery profile lasts longer than the one-minute automatic reload guard.
+export function recentContextReload(windowMs = 10 * 60_000) {
+  try {
+    const at = Number(sessionStorage.getItem(GL_RELOAD_KEY));
+    const age = Date.now() - at;
+    return at > 0 && age >= 0 && age < windowMs;
+  } catch { return false; }
+}
+
+/** Remember one automatic reload per minute. */
 export function claimContextReload() {
-  let last = 0;
-  try { last = Number(sessionStorage.getItem(GL_RELOAD_KEY)) || 0; } catch { /* blocked */ }
-  if (Date.now() - last >= 0 && Date.now() - last < GL_RELOAD_GAP) return false;
+  if (recentContextReload(GL_RELOAD_GAP)) return false;
   try { sessionStorage.setItem(GL_RELOAD_KEY, String(Date.now())); } catch { /* blocked: no guard, but a reload still beats a broken scene */ }
   return true;
 }

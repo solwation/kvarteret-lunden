@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { lowMemory } from './lowmemory.js';
+import { lowMemory, appleTouch, recoverGraphics } from './lowmemory.js';
 import { MIRROR_VIEW } from './config.js';
 
 // Mirror images (#50): every mirror gets a planar reflector over its glass, but only ONE is ever
@@ -10,20 +10,20 @@ import { MIRROR_VIEW } from './config.js';
 // All mirrors draw into ONE shared render target (#592): only one reflects at a time, and before that each mirror had
 // its own 4× multisampled half-float target (~15 MB), allocated when it first reflected and (since #585) freed again
 // when another took over — a new GPU texture + framebuffers every time the active mirror changed. The shared one is
-// allocated once (and warmed by main.js's warm-up, `mirrorTarget()`), so turning between mirrors uploads nothing.
+// allocated once, so turning between mirrors uploads nothing.
 
 // Upstream #3138 (solwation/lunden-3d-apartment 8d9fd6da7, sharp mirrors): three's Reflector maps its texture over the
 // WHOLE screen (the virtual camera has the main camera's projection), so a 512² target behind a mirror close up gave only
 // ~150 texels across it: a blurry image. The reflector pass now renders only the mirror's own rectangle on screen
 // (`mirrorRect`: its glass's corners as the virtual camera sees them; its projection is cropped to that, so the pass also
 // culls everything outside it) at the canvas's pixel density, into the corner of the shared target. RES is therefore a CAP
-// on that rectangle. *guess*: 1024 on desktop (a Ø 1.1 m mirror at 1 m on a 1440p canvas nearly 1:1), phones keep 512.
-const RES = lowMemory ? 512 : 1024;
+// on that rectangle. *guess*: 1024 on desktop (a Ø 1.1 m mirror at 1 m on a 1440p canvas nearly 1:1), phones keep 512, recovering Apple devices use 128.
+const RES = recoverGraphics ? 128 : lowMemory ? 512 : 1024;
 const mirrors = [];
 let shared = null;
 /** The one render target every mirror reflects into. */
 export function mirrorTarget() {
-  shared ??= new THREE.WebGLRenderTarget(RES, RES, { samples: 4, type: THREE.HalfFloatType });
+  shared ??= new THREE.WebGLRenderTarget(RES, RES, { samples: appleTouch ? 0 : 4, type: THREE.HalfFloatType });
   return shared;
 }
 // Something drawn only in the mirror (#691: our own avatar, ghosts.js): { before(), after() } around each reflector pass.

@@ -1,5 +1,19 @@
 # Förbättringar från originalet
 
+## Mindre grafikminne på iPhone och iPad, #380
+
+Granskade [original #3390](https://github.com/solwation/lunden-3d-apartment/commit/f7d79187dad8a1ac5513553bc424593e21ec0a57)
+och [original #3391](https://github.com/solwation/lunden-3d-apartment/commit/99ecd08b7280c5ef638733d14342fb9b591ce26b).
+Promenaden känner igen iPadOS även när webbläsaren presenterar sig som Macintosh med flera samtidiga pekpunkter.
+Skärmen och den gemensamma spegelbilden får då ingen flersampling, precis som på iPhone.
+Efter återställning begränsas pixelkvoten till 1 och spegeln till 128² under nästa sidvisning.
+Tidskontrollen läser enbart promenadens befintliga nyckel för omladdning i samma flik.
+Ingen ny lagring, felrapportering eller extern anslutning behövs.
+
+Promenaden saknar originalets förkompilering av grafikprogram (#3391) och dess justerbara skuggkartor.
+Den ritar den aktiva vyn direkt. Spegeln behåller sitt befintliga färgformat och sin beskärning (#371).
+Android och datorer utan pekskärm behåller sina tidigare inställningar.
+
 ## Geometrikopior släpps efter uppladdning i hela scenen, #378
 
 Granskad [originalkälla b5202a0ca](https://github.com/solwation/lunden-3d-apartment/commit/b5202a0caab34d76c72f5b3b37ffca3d29a36135)
