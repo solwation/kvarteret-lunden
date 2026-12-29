@@ -1,0 +1,20 @@
+{
+  "court": {
+    "calls": 9,
+    "triangles": 37870
+  },
+  "bus": {
+    "calls": 1,
+    "triangles": 228
+  },
+  "boards": {
+    "calls": 2,
+    "triangles": 24
+  },
+  "samples": {
+    "min": 121,
+    "max": 138,
+    "meanAbsoluteError": 0,
+    "grainFreq": 120
+  }
+}
