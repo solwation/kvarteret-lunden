@@ -1,5 +1,13 @@
 # Förbättringar från originalet
 
+## Tätare modelldata på mobiler, #381
+
+Källrevision [`74f171f5d`](https://github.com/solwation/lunden-3d-apartment/commit/74f171f5d), [original #3404](https://github.com/solwation/lunden-3d-apartment/issues/3404).
+Överfört: `packSceneShaderData` i `src/lowmemory.js` och dess enhetstest. Fasta färger, texturkoordinater inom ±1 och
+vinddata lagras i färre byte per hörn på mobiler, före första uppladdningen. Datorer berörs inte.
+Ej tillämpligt: buffertsiffran i kraschrapporten (molntjänst) och de sammanslagna möbelmodellernas versionskontroll (finns inte här).
+[Mätning och bilder](verification/381/README.md).
+
 ## Mindre grafikminne på iPhone och iPad, #380
 
 Granskade [original #3390](https://github.com/solwation/lunden-3d-apartment/commit/f7d79187dad8a1ac5513553bc424593e21ec0a57)

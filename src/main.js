@@ -10,7 +10,7 @@ import { loadingStep, loadingYield } from './loadingstep.js';
 import { Navigation } from './navigation.js';
 import { fetchStartupJSON } from './startup.js';
 import { VERSION, takeResume, watchUpdates, saveResume, claimContextReload } from './updates.js';
-import { reloadOnContextRestore, lowMemory, appleTouch, recoverGraphics, freeSceneGeometryCopies } from './lowmemory.js';
+import { reloadOnContextRestore, lowMemory, appleTouch, recoverGraphics, freeSceneGeometryCopies, packSceneShaderData } from './lowmemory.js';
 import { installTightFrustum } from './tightfrustum.js';
 import { installSiteInstanceBatch } from './siteinstancebatch.js';
 import { SiteWind, siteWind as windState } from './sitewind.js';
@@ -306,6 +306,7 @@ async function init() {
     intervals.start();
   }
   freeSceneGeometryCopies(scene, renderer); // #378 (original #3320): normals / uv / colours leave the CPU after their first upload, also on desktops
+  packSceneShaderData(scene, renderer); // phones (original #3404): colours, uv and plant wind in fewer bytes per vertex, before the first upload
   renderer.setAnimationLoop(frame);
   watchUpdates({
     snapshot: viewSnapshot,
