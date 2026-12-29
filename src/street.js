@@ -189,19 +189,24 @@ function shelterPaving(groundY) {
   return out;
 }
 
+/** #382: each repair covers one planar stretch. Keep one quad, 4 mm over the asphalt (+12 mm). */
+export function asphaltPatchGeometry([x, z, w, d], roadGround) {
+  return bridgeheadGroundRect(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0.016, roadGround, Math.max(w, d));
+}
+
 export function buildStreet(groundY, pathGround = groundY, trees = []) {
   const group = new THREE.Group(); group.name='street-details';
   const grey = leafLitter(new THREE.MeshStandardMaterial({ color: 0xa9a7a2, roughness: 0.85 }), 'paving'); // #317 (original #2105): autumn leaves on kerbs and slabs
   const curbs = curbGeometries(groundY);
   const island = bridgeheadIsland(pathGround); // #1554: the road's own surface follows the rendered terrain (pathGround), not the analytic groundY
   group.add(merged([...curbs, ...shelterPaving(groundY), island.kerb], grey, false)); // #1534: the shelter's slabs, pillar and stones share the curbs' grey
-  // patched asphalt: darker, smoother rectangles a hair above the road (#316/original #2103: with the asphalt's own aggregate, a few more)
-  const patches = merged([...S.patches, ...STREET_WEAR.patches].map(([x, z, w, d]) => flatRect(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0.016)),
+  // #382: share the road height with the drains. A fixed world height left the repair by the shop floating.
+  const drainGround = (x, z) => Math.max(groundY(x, z), pathGround(x, z));
+  const patches = merged([...S.patches, ...STREET_WEAR.patches].map(rect => asphaltPatchGeometry(rect, drainGround)),
     leafLitter(patchMaterial(), 'asphalt'), false);
   asphaltUV(patches.geometry); patches.name = 'street-asphalt-patches';
   group.add(patches);
   // #319 (original #2121): manhole covers, gully grates by the kerbs and the courtyard's drain grates (one flat vertex-coloured mesh)
-  const drainGround = (x, z) => Math.max(groundY(x, z), pathGround(x, z));
   group.add(buildDrains(drainGround, groundY));
   // zebra crossing: 50 cm white bars along the traffic, across the road
   const cr = S.crossing, bars = [];

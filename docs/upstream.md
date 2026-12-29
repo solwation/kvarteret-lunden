@@ -1,5 +1,13 @@
 # Förbättringar från originalet
 
+## Väglagningen vid butiken, #382
+
+Granskad [originalkälla 1db6af294](https://github.com/solwation/lunden-3d-apartment/commit/1db6af294) från [original #3427](https://github.com/solwation/lunden-3d-apartment/issues/3427).
+Vi förde över höjdsättningen i `src/street.js` och strålprovet i `tools/streetweartest.mjs`.
+Promenadens egen `bridgeheadGroundRect` bygger varje lagning med samma markhöjd som brunnarna.
+Det befintliga materialet med höstlöv och gångunderlaget är oförändrade.
+Fordonskod och spelprov ingår inte. [Publikens egna bilder och mätningar](verification/382/README.md).
+
 ## Tätare modelldata på mobiler, #381
 
 Källrevision [`74f171f5d`](https://github.com/solwation/lunden-3d-apartment/commit/74f171f5d), [original #3404](https://github.com/solwation/lunden-3d-apartment/issues/3404).
