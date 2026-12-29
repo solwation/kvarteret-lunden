@@ -2,8 +2,8 @@
 
 | Plats | Före (c0fc9b8) | Efter |
 |---|---|---|
-| Låg vy mot butiken, x 24,6 och z −4 | ![Lagningskanten framför sockeln](shop-before.jpg) | ![Lagningen på vägbanan](shop-after.jpg) |
-| Plan kontrollsträcka, x 26 och z −12 | ![Plan lagning före](flat-before.jpg) | ![Plan lagning efter](flat-after.jpg) |
+| Låg vy mot butiken, x 24,6 och z −4 | ![Lagningskanten framför sockeln](https://raw.githubusercontent.com/solwation/kvarteret-lunden/7933747da2162de67da817690c5244f5158ce383/docs/verification/382/shop-before.jpg) | ![Lagningen på vägbanan](shop-after.jpg) |
+| Plan kontrollsträcka, x 26 och z −12 | ![Plan lagning före](https://raw.githubusercontent.com/solwation/kvarteret-lunden/7933747da2162de67da817690c5244f5158ce383/docs/verification/382/flat-before.jpg) | ![Plan lagning efter](flat-after.jpg) |
 
 I Chromium var höjden före ändringen +16 mm i båda ändarna av lagningen vid butiken.
 Efteråt är ändarna på −207 respektive −261 mm i modellens koordinatsystem.
