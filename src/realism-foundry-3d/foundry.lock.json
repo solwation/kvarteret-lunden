@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/solwation/realism-foundry-3d",
-  "version": "v0.3.0",
-  "commit": "2ff78676fdfa09a243cc5191b5d408a29d7db64e",
+  "version": "v0.4.0",
+  "commit": "ca30b63155edfd937127c7f3d9a171a42d075f3c",
   "modules": [
     "timber"
   ],

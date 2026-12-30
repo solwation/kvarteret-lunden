@@ -14,6 +14,12 @@ This is a public, impersonal 3D walkthrough derived from solwation/lunden-3d-apa
 
 ## Realism Foundry 3D
 
+> **Shared models live in Realism Foundry 3D.** Before building or improving a
+> reusable 3D model, material or person, read
+> [One shared model per thing](https://github.com/solwation/realism-foundry-3d/blob/main/DOWNSTREAM.md#one-shared-model-per-thing).
+> Merge this project's version with the shared one and improve that. Never create
+> a parallel or simplified model. Then use the shared one here.
+
 At startup, on resume, before touching shared materials and on every stable release
 notice, follow [DOWNSTREAM.md](https://github.com/solwation/realism-foundry-3d/blob/main/DOWNSTREAM.md).
 Check the official latest stable GitHub release immediately. Skip drafts and prereleases.
