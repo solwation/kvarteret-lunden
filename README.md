@@ -41,7 +41,7 @@ Häckarna vid Hus L:s uteplatser har synliga bladklungor med mjuka mörka skrevo
 
 Gårdens grus och parkens grusgångar har små stenar i varierande ljushet och storlek, mörkare finmaterial emellan och svag ojämnhet i en delad gruskarta, med oförändrad medelfärg på håll, samma snö, gångbarhet och draws (#312). [Egna jämförelsebilder och kontroller](docs/verification/312/README.md).
 
-Bänkarna på gården, under pergolorna och i busskuren har ådring längs varje ribba, en svag väderbiten gråton och ljusare slitna kanter, utan nya draws eller texturer (#313). [Egna jämförelsebilder och kontroller](docs/verification/313/README.md).
+Bänkarna på gården, under pergolorna och i busskuren har ådring längs varje ribba, en svag väderbiten gråton och ljusare slitna kanter, utan nya ritanrop eller texturer. [Den första versionen](docs/verification/313/README.md) har fått [årsringar, kvistar och små torksprickor från Realism Foundry 3D](docs/verification/383/README.md). Utseendet är uppskattat.
 
 Avståndsdiset har luftperspektiv: lite blåare på mellanavstånd och ljust mot den fasta himmelsfärgen vid full dimma, utan väder eller varm sida mot solen; närområdet under 200 m och renderbudgeten är oförändrade (#314). [Egna jämförelsebilder och kontroller](docs/verification/314/README.md).
 

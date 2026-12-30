@@ -8,7 +8,7 @@ const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width
 globalThis.document ??= { createElement: () => ({ width: 1, height: 1, getContext: () => ctx, style: {} }) };
 const THREE = await import('three');
 const { benchSlat, benchTag, benchWood, benchWoodShader } = await import('../src/benchwood.js');
-const { railMetal, railMetalShader } = await import('../src/railmetal.js');
+const { railMetal } = await import('../src/railmetal.js');
 const { hasNativeVertexCompile } = await import('../src/vertexcompile.js');
 const { BENCH_WOOD: W, COURTYARD: C } = await import('../src/config.js');
 const { B: BUS_STOP } = await import('../src/busstopgeo.js');
@@ -42,21 +42,24 @@ function gradient(vs, k) {
 }
 
 test('shader: applies to three 0.170, after railMetal\'s colour step, positions native, static', () => {
-  const sh = benchWoodShader(railMetalShader(physical())), fs = sh.fragmentShader, at = (s) => fs.indexOf(s);
-  assert(at('float railMask') > 0 && at('float railMask') < at('float benchMask'), 'railMetal sees the original wood colour');
-  assert(at('float benchMask') < at('#include <alphamap_fragment>') && at('float benchMask') > at('#include <color_fragment>'));
-  assert(at('metalnessFactor = mix( metalnessFactor, 0.0, benchMask )') > at('#include <metalnessmap_fragment>'));
+  const sh = physical();
+  benchWood(railMetal(new THREE.MeshStandardMaterial(), null)).onBeforeCompile(sh);
+  const fs = sh.fragmentShader, at = (s) => fs.indexOf(s);
+  assert(at('float railMask') > 0 && at('float railMask') < at('bool timbered'), 'railMetal sees the original wood colour');
+  assert(at('bool timbered') < at('#include <alphamap_fragment>') && at('bool timbered') > at('#include <color_fragment>'));
+  assert(at('if (timbered) metalnessFactor = 0.;') > at('#include <metalnessmap_fragment>'));
   assert(fs.includes('#include <lights_fragment_end>'), 'lampwash.js still finds its anchor');
   const lib = THREE.ShaderLib.physical.vertexShader.split('\n'), added = []; let i = 0;
   for (const line of benchWoodShader(physical()).vertexShader.split('\n')) if (line === lib[i]) i++; else added.push(line);
   assert.equal(i, lib.length, 'three\'s vertex shader kept in order');
   assert(added.every((l) => !/gl_Position|transformed\s*=/.test(l)), 'only attributes/varyings are added');
-  assert.deepEqual(sh.uniforms, {});
+  assert.deepEqual(Object.fromEntries(Object.entries(sh.uniforms).map(([k, u]) => [k, u.value])), {
+    timberGrain: 1 / W.grainFreq, timberFade: W.weather, timberWearWidth: W.edge, timberWear: W.wear, timberRoughness: W.roughness,
+  });
+  assert(fs.includes('timberColor(diffuseColor.rgb,'), 'keeps map and vertex colour');
+  assert(fs.includes('bool timbered = vTimberBoard.x > 0.') && sh.vertexShader.includes('vTimberBoard = vec4(benchSlat.w,'));
+  assert(at('float railRough') > 0 && at('float railRough') < at('roughnessFactor = timberRough'));
   assert(!/time|Time|random/.test(readFileSync('src/benchwood.js', 'utf8').replace(/\/\/.*$/gm, '')), 'static');
-  // grain lines along the slat: the grain coordinate moves at most wobble × wobbleFreq × 1.5 (smoothstep slope) per metre
-  // along a slat, against grainFreq per metre across it, so a line leans at most atan(ratio) off the slat's axis
-  assert(Math.atan(W.wobble * W.wobbleFreq * 1.5 / W.grainFreq) < 3 * Math.PI / 180, 'grain lines within 3° of the slat\'s length');
-  assert(W.weather < .4 && W.wear * (W.wearLift - 1 + W.wearAdd) < .2 && W.grain < .3, 'slight weathering');
 });
 
 test('materials: chained keys and fragment-only audit, the bus stop keeps railMetal', () => {
@@ -65,7 +68,7 @@ test('materials: chained keys and fragment-only audit, the bus stop keeps railMe
   assert(b.userData.railMetal && b.userData.benchWood && b.roughness === .6);
   assert(hasNativeVertexCompile(a) && hasNativeVertexCompile(b), 'detail.js culling still trusts the positions');
   const sh = physical(); b.onBeforeCompile(sh, null);
-  assert(sh.fragmentShader.includes('railMask') && sh.fragmentShader.includes('benchMask'));
+  assert(sh.fragmentShader.includes('railMask') && sh.fragmentShader.includes('bool timbered'));
 });
 
 test('tagging leaves a slat\'s geometry unchanged and spans its own frame', () => {

@@ -42,9 +42,9 @@ const compile = (m) => { const lib = THREE.ShaderLib.physical, sh = { vertexShad
 test('chains after railMetal, benchWood and moss: one copy, snow last, unique keys, shared uniform, fragment-only', () => {
   const bus = snowCap(benchWood(railMetal(new THREE.MeshStandardMaterial({ vertexColors: true }), null)), false);
   const sh = compile(bus), fs = sh.fragmentShader;
-  assert(fs.includes('railStreak') && fs.includes('benchGrain'), 'the existing steps still run');
+  assert(fs.includes('railStreak') && fs.includes('bool timbered'), 'the existing steps still run');
   assert.equal(fs.split('uniform float uSnowCap;').length, 2, 'one copy');
-  assert(fs.indexOf('benchRgb') < fs.indexOf('snowA') && fs.indexOf('railRough') < fs.indexOf('snowA'), 'snow after the colour/roughness steps');
+  assert(fs.indexOf('timberColor(diffuseColor.rgb,') < fs.indexOf('snowA') && fs.indexOf('railRough') < fs.indexOf('snowA'), 'snow after the colour/roughness steps');
   assert(fs.indexOf('#include <normal_fragment_begin>') < fs.indexOf('snowUp') && fs.indexOf('snowA') < fs.indexOf('#include <lights_physical_fragment>'), 'before lighting uses the colour');
   assert.equal(sh.uniforms.uSnowCap, snowCapUniform, 'the one shared uniform object');
   assert.equal(sh.vertexShader, compile(benchWood(railMetal(new THREE.MeshStandardMaterial({ vertexColors: true }), null))).vertexShader, 'vertex shader as without the cap');

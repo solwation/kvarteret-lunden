@@ -1,12 +1,10 @@
 // #2098: weathered outdoor bench slats. Each slat geometry carries its own frame as two vertex attributes, written in the
 // slat's local frame before it is turned and placed: `benchSlat` = (along + a per-slat offset, across, thick, 1) and
 // `benchHalf` = (half width, half thickness), packed as 16-bit integers (along in ALONG m, the rest in CROSS m units: 12 bytes a
-// vertex, also for the padded rest of a batch). A fragment patch of the existing MeshStandardMaterial then draws fine
-// grain lines that run along the slat (a function of across/thick, wobbling slowly along), a slight cool-grey weathering
-// and lighter worn long edges; geometry without the attributes (mask 0: the courtyard's other timber, the bus stop's steel)
-// is unchanged. No texture, uniform, draw, light or per-frame work; vertex positions are unchanged (rememberFragmentCompile).
-// It chains an existing onBeforeCompile (the bus stop's railMetal, #2089) and runs after its colour step, so railMetal's
-// saturation mask still sees the original wood colour. tools/benchwoodtest.mjs checks it against three's own sources.
+// vertex, also for the padded rest of a batch).
+// #383: decode these into Foundry's metric frame on the GPU. Its five constant uniforms
+// are shared across benches. The steel and timber without slat tags keep their finish.
+import { weathered } from './realism-foundry-3d/timber.js';
 import * as THREE from 'three';
 import { BENCH_WOOD as W } from './config.js';
 import { rememberFragmentCompile } from './vertexcompile.js';
@@ -48,47 +46,31 @@ export function padBenchSlats(list) {
   return list;
 }
 
-const VERTEX_HEAD = `attribute vec4 benchSlat;
-attribute vec2 benchHalf;
-varying vec4 vBenchSlat;
-varying vec2 vBenchHalf;`;
-const VERTEX_BODY = `vBenchSlat = vec4( benchSlat.x * ${f(ALONG)}, benchSlat.yz * ${f(CROSS)}, benchSlat.w ); vBenchHalf = benchHalf * ${f(CROSS)};`;
+// Foundry v0.3.0 reads board.x only as the presence mask. Supply full width and
+// thickness in yz and recover the small integer seed BEFORE interpolation.
+const unpack = `float benchAlong = benchSlat.x * ${f(ALONG)};
+float benchSeed = floor(benchAlong / ${f(W.seedSpan)} + 0.5);
+vTimberPlace = vec3(benchAlong - benchSeed * ${f(W.seedSpan)}, benchSlat.yz * ${f(CROSS)});
+vTimberBoard = vec4(benchSlat.w, benchHalf * ${f(2 * CROSS)}, benchSeed);`;
+const timber = weathered(new THREE.Material(), {
+  grain: 1 / W.grainFreq, fade: W.weather, wearWidth: W.edge, wear: W.wear, roughness: W.roughness,
+});
 
-const FRAGMENT_HEAD = `varying vec4 vBenchSlat;
-varying vec2 vBenchHalf;
-float benchHash( float n ) { n = fract( n * 0.1031 ); n *= n + 33.33; n *= n + n; return fract( n ); }
-float benchLine( float x ) { float i = floor( x ), t = fract( x ); t = t * t * ( 3.0 - 2.0 * t ); return mix( benchHash( i ), benchHash( i + 1.0 ), t ); }`;
+function replace(source, anchor, code) {
+  if (!source.includes(anchor)) throw new Error(`benchwood: missing ${anchor}`);
+  return source.replace(anchor, code);
+}
 
-// Before alphamap_fragment, i.e. after color_fragment and any colour step chained there (railMetal). The grain coordinate
-// changes only slowly along a slat (wobbleFreq << grainFreq), so its lines run along the slat's length.
-const FRAGMENT_COLOR = `float benchMask = vBenchSlat.w;
-float benchId = floor( vBenchSlat.x / ${f(W.seedSpan)} + 0.5 );
-float benchS = ( vBenchSlat.y + 0.6 * vBenchSlat.z ) * ${f(W.grainFreq)} + ${f(W.wobble)} * benchLine( vBenchSlat.x * ${f(W.wobbleFreq)} ) + 37.0 * benchHash( benchId + 0.5 );
-float benchFine = 1.0 - smoothstep( 0.3, 0.9, fwidth( benchS ) );
-float benchGrain = smoothstep( 0.6, 0.85, benchLine( benchS ) ) * benchFine;
-float benchStreak = ( benchLine( benchS * 0.07 + 5.0 ) * 2.0 - 1.0 ) * ( 1.0 - smoothstep( 0.3, 0.9, fwidth( benchS * 0.07 ) ) );
-vec3 benchRgb = diffuseColor.rgb * ( 1.0 - ${f(W.grain)} * benchGrain + ${f(W.streak)} * benchStreak );
-float benchWeather = ${f(W.weather)} + ${f(W.weatherVary)} * ( benchLine( vBenchSlat.x * 1.7 + 11.0 ) * 2.0 - 1.0 );
-benchRgb = mix( benchRgb, dot( benchRgb, vec3( 0.299, 0.587, 0.114 ) ) * vec3( ${W.grey.map(f).join(', ')} ), benchWeather );
-float benchEdge = max( vBenchHalf.x - abs( vBenchSlat.y ), vBenchHalf.y - abs( vBenchSlat.z ) );
-float benchWear = ( 1.0 - smoothstep( 0.2 * ${f(W.edge)}, ${f(W.edge)}, benchEdge ) ) * ( 0.6 + 0.4 * benchLine( vBenchSlat.x * ${f(W.wearFreq)} ) );
-benchRgb = mix( benchRgb, benchRgb * ${f(W.wearLift)} + ${f(W.wearAdd)}, ${f(W.wear)} * benchWear );
-diffuseColor.rgb = mix( diffuseColor.rgb, benchRgb, benchMask );`;
-
-// After metalnessmap_fragment: dry, matt, non-metallic timber (the bus stop's batch has metalness 0.2 for its steel).
-const FRAGMENT_SURFACE = `roughnessFactor = mix( roughnessFactor, max( roughnessFactor, ${f(W.roughness)} ), benchMask );
-metalnessFactor = mix( metalnessFactor, 0.0, benchMask );`;
-
-/** The source-string patch (exported for the Node test). Throws if three's chunks are missing, so a three upgrade fails loudly. */
+/** Apply to Three's physical shader. Both the wood map and vertex tint are linear
+ * by color_fragment. Use that result as the fresh colour, not material.color alone. */
 export function benchWoodShader(shader) {
-  const put = (src, anchor, text, after = true) => {
-    if (!src.includes(anchor)) throw new Error(`benchwood: missing ${anchor}`);
-    return src.replace(anchor, after ? `${anchor}\n${text}` : `${text}\n${anchor}`);
-  };
-  shader.vertexShader = put(put(shader.vertexShader, '#include <common>', VERTEX_HEAD), '#include <begin_vertex>', VERTEX_BODY);
-  let s = put(shader.fragmentShader, '#include <common>', FRAGMENT_HEAD);
-  s = put(s, '#include <alphamap_fragment>', FRAGMENT_COLOR, false);
-  shader.fragmentShader = put(s, '#include <metalnessmap_fragment>', FRAGMENT_SURFACE);
+  timber.onBeforeCompile(shader);
+  shader.vertexShader = replace(replace(shader.vertexShader,
+    'attribute vec3 timberPlace;\nattribute vec4 timberBoard;', 'attribute vec4 benchSlat;\nattribute vec2 benchHalf;'),
+    'vTimberPlace = timberPlace;\nvTimberBoard = timberBoard;', unpack);
+  shader.fragmentShader = replace(replace(shader.fragmentShader,
+    'timberColor(diffuse,', 'timberColor(diffuseColor.rgb,'),
+    '#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (timbered) metalnessFactor = 0.;');
   return shader;
 }
 
@@ -97,7 +79,9 @@ const KEY = 'bench-wood-2098';
 export function benchWood(material) {
   const before = material.onBeforeCompile, beforeKey = material.customProgramCacheKey;
   const own = before === THREE.Material.prototype.onBeforeCompile;
-  const compile = own ? benchWoodShader : (shader, renderer) => { before.call(material, shader, renderer); benchWoodShader(shader); };
+  // Both insert immediately after color_fragment. Insert timber first so railMetal's
+  // saturation test runs on the original colours. snowCap wraps this pair later.
+  const compile = own ? benchWoodShader : (shader, renderer) => { benchWoodShader(shader); before.call(material, shader, renderer); };
   if (!own) rememberFragmentCompile(compile, before);
   const base = beforeKey === THREE.Material.prototype.customProgramCacheKey ? '' : beforeKey.call(material) + '|';
   material.onBeforeCompile = compile;
