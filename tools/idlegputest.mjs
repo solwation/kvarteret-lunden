@@ -53,6 +53,7 @@ test('left alone: freed arrays, dynamic, interleaved and tiny attributes', () =>
   const r = rig(), a = r.mesh(), g = a.geometry;
   const own = () => {}; g.attributes.normal.onUpload(own); g.attributes.uv.setUsage(T.DynamicDrawUsage);
   g.setAttribute('tiny', new T.BufferAttribute(new Float32Array(2), 1));
+  g.setAttribute('interleaved', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Float32Array(80), 4), 2, 0));
   r.idle.watch(a);
   assert.deepEqual([...r.idle.attributes.keys()], [g.attributes.position]);
   assert.equal(g.attributes.normal.onUploadCallback, own, 'freeGeometryAfterUpload keeps its hook');

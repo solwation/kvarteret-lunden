@@ -1,0 +1,68 @@
+{
+  "profile": "baseline",
+  "browser": "156.0.8078.4",
+  "area": {
+    "bytes": 47849588,
+    "textures": 66,
+    "draws": 528,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "yard": {
+    "bytes": 50109164,
+    "textures": 69,
+    "draws": 536,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "home": {
+    "bytes": 50113884,
+    "textures": 72,
+    "draws": 426,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "away": {
+    "bytes": 53008040,
+    "textures": 89,
+    "draws": 219,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "idle": {
+    "bytes": 53008040,
+    "textures": 89,
+    "draws": 219,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "back": {
+    "bytes": 53008040,
+    "textures": 89,
+    "draws": 366,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "yardBack": {
+    "bytes": 53008040,
+    "textures": 89,
+    "draws": 536,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "areaBack": {
+    "bytes": 53008040,
+    "textures": 89,
+    "draws": 528,
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  }
+}

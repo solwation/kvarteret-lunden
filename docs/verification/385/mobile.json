@@ -1,0 +1,116 @@
+{
+  "profile": "mobile",
+  "browser": "156.0.8078.4",
+  "area": {
+    "bytes": 47849588,
+    "textures": 66,
+    "draws": 528,
+    "stats": {
+      "parked": 0,
+      "restored": 0,
+      "restoredBytes": 0,
+      "textures": 0
+    },
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "yard": {
+    "bytes": 50109164,
+    "textures": 69,
+    "draws": 536,
+    "stats": {
+      "parked": 0,
+      "restored": 0,
+      "restoredBytes": 0,
+      "textures": 0
+    },
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "home": {
+    "bytes": 50113884,
+    "textures": 72,
+    "draws": 426,
+    "stats": {
+      "parked": 0,
+      "restored": 0,
+      "restoredBytes": 0,
+      "textures": 0
+    },
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "away": {
+    "bytes": 52236872,
+    "textures": 89,
+    "draws": 219,
+    "stats": {
+      "parked": 0,
+      "restored": 0,
+      "restoredBytes": 0,
+      "textures": 0
+    },
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "idle": {
+    "bytes": 47095484,
+    "textures": 66,
+    "draws": 219,
+    "stats": {
+      "parked": 115,
+      "restored": 0,
+      "restoredBytes": 0,
+      "textures": 22
+    },
+    "texturesBack": 0,
+    "lost": false,
+    "error": 0
+  },
+  "back": {
+    "bytes": 51174122,
+    "textures": 79,
+    "draws": 366,
+    "stats": {
+      "parked": 115,
+      "restored": 81,
+      "restoredBytes": 4078638,
+      "textures": 22
+    },
+    "texturesBack": 13,
+    "lost": false,
+    "error": 0
+  },
+  "yardBack": {
+    "bytes": 52216208,
+    "textures": 84,
+    "draws": 536,
+    "stats": {
+      "parked": 115,
+      "restored": 113,
+      "restoredBytes": 5120724,
+      "textures": 22
+    },
+    "texturesBack": 18,
+    "lost": false,
+    "error": 0
+  },
+  "areaBack": {
+    "bytes": 52236872,
+    "textures": 86,
+    "draws": 528,
+    "stats": {
+      "parked": 115,
+      "restored": 115,
+      "restoredBytes": 5141388,
+      "textures": 22
+    },
+    "texturesBack": 20,
+    "lost": false,
+    "error": 0
+  }
+}

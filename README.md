@@ -174,6 +174,10 @@ Parkens gångstråk, vägarna längs Höje å och de kartlagda kvartersvägarna 
 
 Modellen är en fristående visualisering och kan innehålla avvikelser. Fast inredning och material i L1007 är ett exempel och utgör inte verifierad standard för samtliga bostäder. Projektet är inte Peabs officiella tjänst.
 
+När du lämnar en plats på mobilen kan visningen frigöra grafikminne för ytor som inte synts på en stund.
+När du återvänder läses de in igen från kopior som redan finns på enheten.
+[Se minnesmätning och återbesök i mobilprofilen (#385).](docs/verification/385/README.md)
+
 ## Koppling till originalet
 
 Original: [solwation/lunden-3d-apartment](https://github.com/solwation/lunden-3d-apartment).

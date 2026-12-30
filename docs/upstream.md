@@ -16,6 +16,16 @@ vinddata lagras i färre byte per hörn på mobiler, före första uppladdningen
 Ej tillämpligt: buffertsiffran i kraschrapporten (molntjänst) och de sammanslagna möbelmodellernas versionskontroll (finns inte här).
 [Mätning och bilder](verification/381/README.md).
 
+## Frigör och återläs mobilens grafikdata, #385
+
+Granskade [källan c67741274](https://github.com/solwation/lunden-3d-apartment/commit/c67741274227aed5980e5eb828def0cb04f33b9b)
+och [integreringen 1ff3a1538](https://github.com/solwation/lunden-3d-apartment/commit/1ff3a1538e540661dd8e0bcf7b0d675eaab9c957)
+från [original #3418](https://github.com/solwation/lunden-3d-apartment/issues/3418).
+Visningen använder samma väntetider och samma skydd för geometri och texturer i Three r170.
+Den följer bara vilken hörnbuffert som är bunden vid uppladdningen. Minnesmätningen ligger i det
+lokala webbläsarprovet. Ingen felrapportering, ny lagring, spelkod eller extern tjänst ingår.
+[Egna prov och återbesök](verification/385/README.md).
+
 ## Mindre grafikminne på iPhone och iPad, #380
 
 Granskade [original #3390](https://github.com/solwation/lunden-3d-apartment/commit/f7d79187dad8a1ac5513553bc424593e21ec0a57)
