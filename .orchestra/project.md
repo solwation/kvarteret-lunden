@@ -350,7 +350,16 @@ These follow [COORDINATION.md](shared/COORDINATION.md), not the phase hooks.
 
 ## Shared version and maintenance
 
-Shared release: **v0.19.4**, commit **df27909d826ba9539fe2e1fd37647c35cc19179a**. Imported with
+Shared release: **v0.19.5**, commit **d39c0f52e361dabb4db769eb0e1d221cd339281b**. Imported with
+`git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git d39c0f52e361dabb4db769eb0e1d221cd339281b --squash`
+in [public #384](https://github.com/solwation/kvarteret-lunden/issues/384), paired with [original #3432](https://github.com/solwation/lunden-3d-apartment/issues/3432).
+The [reviewed v0.19.4..v0.19.5 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/df27909d826ba9539fe2e1fd37647c35cc19179a...d39c0f52e361dabb4db769eb0e1d221cd339281b)
+clarifies [queue polling](shared/COORDINATION.md#poll-idle-and-stop). The conductor checks both
+queues every 300 seconds even at full capacity and selects again with fresh data as soon as a
+slot opens. Local priorities, ownership and timers are unchanged. The stable release and tag
+were checked on 2026-12-30.
+
+Previous shared release: **v0.19.4**, commit **df27909d826ba9539fe2e1fd37647c35cc19179a**. Imported with
 `git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git df27909d826ba9539fe2e1fd37647c35cc19179a --squash`
 in [public #379](https://github.com/solwation/kvarteret-lunden/issues/379), paired with [original #3332](https://github.com/solwation/lunden-3d-apartment/issues/3332).
 The [reviewed v0.19.3..v0.19.4 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/5ccc212ad5c5dbf814fae4a9e0f5784478b312fd...df27909d826ba9539fe2e1fd37647c35cc19179a)
