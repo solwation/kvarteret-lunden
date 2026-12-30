@@ -3038,6 +3038,9 @@ export const PHONE_FRUSTUM = { pad: 0.01 };
 // (`BODY.radius` 0.22 m in src/navigation.js: the player stops that far from a wall, so no wall is ever cut). No flying here.
 export const VIEW_NEAR = { min: 0.06, outdoor: 0.12, bodyRadius: 0.22 };
 
+// #385: estimated idle times. Allow a short look away without re-uploading a room's resources.
+export const IDLE_GPU = { bufferMs: 12000, textureMs: 20000, sweepMs: 1000, minBytes: 2048 };
+
 // Depth bias for window glass drawn a few cm in front of a façade (#1276, src/neighborglass.js, sitebackdrop.js, southbackdrop.js):
 // polygonOffset counts depth-buffer steps, so unlike the 1–7 cm geometry inset it keeps winning at 300 m (one step ~10 cm). *guess*:
 // 2 steps pull a pane ~20 cm at 400 m, less than any reveal or neighbour wall.

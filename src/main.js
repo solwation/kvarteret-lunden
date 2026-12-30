@@ -10,6 +10,7 @@ import { loadingStep, loadingYield } from './loadingstep.js';
 import { Navigation } from './navigation.js';
 import { fetchStartupJSON } from './startup.js';
 import { VERSION, takeResume, watchUpdates, saveResume, claimContextReload } from './updates.js';
+import { IdleGpu } from './idlegpu.js';
 import { reloadOnContextRestore, lowMemory, appleTouch, recoverGraphics, freeSceneGeometryCopies, packSceneShaderData } from './lowmemory.js';
 import { installTightFrustum } from './tightfrustum.js';
 import { installSiteInstanceBatch } from './siteinstancebatch.js';
@@ -52,7 +53,7 @@ const $ = id => document.getElementById(id);
 const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 document.body.classList.toggle('touch', touch);
 const touchLayout = setupTouchLayout({enabled: touch}); // own button/stick layout from the help dialog (#30, upstream 1af9b39)
-let roofSteam, renderer, camera, scene, world, navigation, core, garage, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, floraMonth = 7, squirrels, ambientBalloon;
+let idleGpu, roofSteam, renderer, camera, scene, world, navigation, core, garage, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, floraMonth = 7, squirrels, ambientBalloon;
 const debugParams = new URLSearchParams(location.search), paddockRain = Math.max(0, Math.min(1, Number(debugParams.get('paddockrain')) || 0));
 let active = false, ready = false, focus = null, measuring = false, firstPoint = null;
 const intervals = debugParams.has('perf') ? new FrameIntervals() : null;
@@ -194,6 +195,7 @@ async function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, recoverGraphics ? 1 : touch ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
+  if (lowMemory && !debugParams.has('noidlegpu')) idleGpu = new IdleGpu(renderer);
   const colorFrustum = installTightFrustum(renderer);
   const phoneFrustum = lowMemory ? colorFrustum : null;
   $('viewer').append(renderer.domElement);
@@ -288,7 +290,7 @@ async function init() {
   $('place-toggle').disabled = false;
   // Keep model access local for diagnostics, without a service connection.
   const siteInstances = lowMemory ? null : installSiteInstanceBatch(renderer, scene);
-  window.lundenViewer = {roofSteam, roomProbe, reflectors, startupCache,intervals, colorFrustum, siteInstances, phoneFrustum, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, squirrels, ambientBalloon, world, navigation, camera, renderer, scene, moveTo, locations, easeLook, touchLayout};
+  window.lundenViewer = {idleGpu, roofSteam, roomProbe, reflectors, startupCache,intervals, colorFrustum, siteInstances, phoneFrustum, paddock, ducks, ambientCats, ambientFish, riverDrift, riverLilies, squirrels, ambientBalloon, world, navigation, camera, renderer, scene, moveTo, locations, easeLook, touchLayout};
   window.kvarteretStartup?.finish();
   $('start').disabled = false; $('start').textContent = 'Börja utforska →';
   status('Dator och mobil · Ingen inloggning');
@@ -307,6 +309,7 @@ async function init() {
   }
   freeSceneGeometryCopies(scene, renderer); // #378 (original #3320): normals / uv / colours leave the CPU after their first upload, also on desktops
   packSceneShaderData(scene, renderer); // phones (original #3404): colours, uv and plant wind in fewer bytes per vertex, before the first upload
+  idleGpu?.watch(scene);
   renderer.setAnimationLoop(frame);
   watchUpdates({
     snapshot: viewSnapshot,
@@ -402,6 +405,7 @@ function frame() {
   updateReflections(camera, mirrorLevel, !mirrorOff && probeReady, renderer.shadowMap.needsUpdate || ++mirrorFrame % mirrorEvery !== 0);
   const renderStart = measured ? performance.now() : 0;
   renderer.render(scene,camera);
+  idleGpu?.update();
   probeReady = true;
   if (measured) {
     const end = performance.now();
