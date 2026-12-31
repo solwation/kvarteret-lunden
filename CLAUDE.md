@@ -45,7 +45,7 @@ Read [AGENTS.md](AGENTS.md) for public-content, storage and service boundaries. 
   user approval is required for these corrections; keep exactly one priority label, record the parent and reason,
   and preserve ownership, active labels, dependencies and already lower priorities. Raising a parent does not
   automatically raise existing children. Fetch missing parents before deciding; do not guess at unresolved links.
-- Questions for the user go on the issue as a comment with the `user-question` label, never in chat; the issue is blocked until answered (user, 2026-10-17).
+- Questions for the user go on the issue as a comment with the `user-question` label, never in chat; the issue is blocked until answered (user, 2026-10-17). Decide reversible matters yourself instead of asking.
 - Read the current issue, all comments and labels before claiming it. Each working agent may claim one active issue across both repositories, with zero advance reservations.
   Check the actual worker, documented handoff or specific blocker before reporting an empty queue under the
   [host claim policy](.orchestra/project.md#active-claims-across-both-repositories). Respect another agent's active work
@@ -58,7 +58,12 @@ Read [AGENTS.md](AGENTS.md) for public-content, storage and service boundaries. 
 
 ## Working and publishing
 
-- No branches or PRs: commit and push to `main`. Before each task fetch/rebase the current `origin/main`, inspect status and preserve other people's work. Use an isolated ext4 checkout/worktree if the directory is shared.
+- **Work autonomously; push rather than stop with a question (user, 2026-12-31).** The user would rather have something
+  the orchestra believes is good pushed, and get a bug, than have the run stop with a question and do nothing more.
+  Push reviewed work with passing checks to `main` and say afterwards what was done; never end a message by asking
+  whether to push, integrate, close or continue. A bug found later becomes a `Bugg:` issue and is fixed. Details and
+  the few exceptions: [decide and keep moving](.orchestra/project.md#decide-and-keep-moving).
+- No branches or PRs: commit and push to `main`, also from cloud sessions that were assigned a branch. Before each task fetch/rebase the current `origin/main`, inspect status and preserve other people's work. Use an isolated ext4 checkout/worktree if the directory is shared.
 - **Risk-based verification (user, 2026-10-21):** choose 2–3 sufficient checks and stop when they pass. Docs-only
   changes need diff/link/contradiction review, no browser or triangle counts. Local app changes need the affected
   component and real route/view; wider profiles need concrete global risk. Reuse source/input/quality-bound green
