@@ -161,6 +161,11 @@ active labels and documented handoffs.
 Documented `integration-ready` handoffs retain their owner without an active slot.
 Investigate an unavailable owner and announce an explicit handover preserving checkout,
 commits and evidence; missing ownership metadata or heartbeat never permits duplicate implementation.
+When the owning session has written nothing anywhere for 4 hours, another session may take over its
+waiting handoffs and quota-paused work under the core's
+[silent claim rule](shared/COORDINATION.md#take-over-a-silent-claim). Active issues keep the shorter
+limit below. The 30-minute heartbeat already shows that a session is alive. Reread the claim before
+every push; an owner whose work was taken over pushes it to a branch, never to `main`.
 An active issue may be taken over only after 90 minutes without commit/comment/status
 and no evidence its agent is running (missing from status, or session status older than
 90 minutes). A 3-hour-old session status is abandoned, but never seize visibly active
@@ -376,7 +381,18 @@ These follow [COORDINATION.md](shared/COORDINATION.md), not the phase hooks.
 
 ## Shared version and maintenance
 
-Shared release: **v0.20.0**, commit **724a1b2ff180c867fdbc649f3d05b7fb0bb86299**. Imported with
+Shared release: **v0.21.0**, commit **4eb70c107b0412e9f60bfeb2afc99a5fc9d7c647**. Imported with
+`git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 4eb70c107b0412e9f60bfeb2afc99a5fc9d7c647 --squash`
+in [public #392](https://github.com/solwation/kvarteret-lunden/issues/392), paired with [original #3488](https://github.com/solwation/lunden-3d-apartment/issues/3488).
+The [reviewed v0.20.0..v0.21.0 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/724a1b2ff180c867fdbc649f3d05b7fb0bb86299...4eb70c107b0412e9f60bfeb2afc99a5fc9d7c647)
+lets another session [take over a silent claim](shared/COORDINATION.md#take-over-a-silent-claim) after
+4 hours, finished handoffs and quota-paused work included (#128). This host adopts that for handoffs and
+quota-paused work and keeps its own 90-minute limit for active issues, see
+[active claims](#active-claims-across-both-repositories). `wait-queue.py` gains `--ignore-issue` (#125),
+which changes nothing here because this host does not use the waiter. Priorities and timers are
+unchanged. The stable release and tag were checked on 2026-12-31.
+
+Previous shared release: **v0.20.0**, commit **724a1b2ff180c867fdbc649f3d05b7fb0bb86299**. Imported with
 `git subtree pull --prefix=.orchestra/shared https://github.com/solwation/dirigenten-och-orkestern.git 724a1b2ff180c867fdbc649f3d05b7fb0bb86299 --squash`
 in [public #391](https://github.com/solwation/kvarteret-lunden/issues/391), paired with [original #3468](https://github.com/solwation/lunden-3d-apartment/issues/3468).
 The [reviewed v0.19.5..v0.20.0 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/d39c0f52e361dabb4db769eb0e1d221cd339281b...724a1b2ff180c867fdbc649f3d05b7fb0bb86299)
@@ -446,7 +462,7 @@ in [public #368](https://github.com/solwation/kvarteret-lunden/issues/368), pair
 [original #3102](https://github.com/solwation/lunden-3d-apartment/issues/3102).
 The [reviewed v0.17.1..v0.18.0 diff](https://github.com/solwation/dirigenten-och-orkestern/compare/15efb27be2d46d47dc684ac7dd83a42cc43d7ef8...e55c9e2c683fd58717602747c681d299e0c62c1d)
 adds [quota warning, pause and recovery records](shared/COORDINATION.md#pause-and-resume-when-model-quota-runs-out).
-Automatic quota takeover stays disabled here. Existing claim, pause and handoff rules apply.
+Automatic quota takeover stayed disabled here until v0.21.0. Existing claim, pause and handoff rules apply.
 The Issueflow snapshot remains byte-identical. The stable release and tag were checked on 2026-12-12.
 
 Previous shared release: **v0.17.1**, commit **15efb27be2d46d47dc684ac7dd83a42cc43d7ef8**. Imported with
