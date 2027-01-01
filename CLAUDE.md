@@ -63,7 +63,7 @@ Read [AGENTS.md](AGENTS.md) for public-content, storage and service boundaries. 
   Push reviewed work with passing checks to `main` and say afterwards what was done; never end a message by asking
   whether to push, integrate, close or continue. A bug found later becomes a `Bugg:` issue and is fixed. Details and
   the few exceptions: [decide and keep moving](.orchestra/project.md#decide-and-keep-moving).
-- No branches or PRs: commit and push to `main`, also from cloud sessions that were assigned a branch. Before each task fetch/rebase the current `origin/main`, inspect status and preserve other people's work. Use an isolated ext4 checkout/worktree if the directory is shared.
+- No branches or PRs: commit and push to `main`, also from cloud sessions that were assigned a branch. Only unfinished work is saved on `orkester/issue-<N>` until it is delivered ([policy](.orchestra/project.md)). Before each task fetch/rebase the current `origin/main`, inspect status and preserve other people's work. Use an isolated ext4 checkout/worktree if the directory is shared.
 - **Risk-based verification (user, 2026-10-21):** choose 2–3 sufficient checks and stop when they pass. Docs-only
   changes need diff/link/contradiction review, no browser or triangle counts. Local app changes need the affected
   component and real route/view; wider profiles need concrete global risk. Reuse source/input/quality-bound green
