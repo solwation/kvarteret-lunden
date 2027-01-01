@@ -2994,13 +2994,14 @@ export const SITE_WIND = {
 
 // Public #336, original #2177 26fa2762: neutral procedural wind. Levels/filter settings are artistic
 // guesses from the reviewed source, not recordings or measured weather. Gusts use SITE_WIND's existing phase.
+// #396, original #3560: the wind hurt the ears, so the levels are far lower and no filter may resonate enough to whine.
 // Public-only graph values: master level, shared noise seconds and positional window falloff are explicit guesses.
 export const WIND_SOUND = {
   every: 0.25, ease: 0.6, near: 14,
-  body: { gain: [0.02, 0.22], gamma: 1.3, hz: [180, 1100], q: [0.7, 7], howl: [0.45, 0.8] },
-  band: { rustle: { hz: [3200, 4000], q: 0.8, gain: 0.05 }, whistle: { hz: [1000, 2400], q: [2, 8], gain: 0.06 }, from: [0.2, 0.7] },
+  body: { gain: [0.012, 0.085], gamma: 1.3, hz: [180, 620], q: [0.7, 1.4], howl: [0.45, 0.8] },
+  band: { rustle: { hz: [2400, 3000], q: 0.6, gain: 0.025 }, whistle: { hz: [500, 950], q: [1, 1.8], gain: 0.025 }, from: [0.2, 0.7] },
   indoor: { gain: 0.18, hz: 420, band: 0.1 },
-  window: { gain: [0.08, 0.3], hz: [300, 930], level: 0.6, ref: 1.2, rolloff: 1.2 },
+  window: { gain: [0.035, 0.11], hz: [280, 620], level: 0.6, ref: 1.2, rolloff: 1.2 },
   master: 0.8, noiseSeconds: 2,
 };
 

@@ -4980,3 +4980,9 @@ terränggränser, steglängder, modeller och nattviloplatser används. [Bilder o
 Källrevision [`e4a5fa57d930324c6bfbd4bf364b90bd053dcc99`](https://github.com/solwation/lunden-3d-apartment/commit/e4a5fa57d930324c6bfbd4bf364b90bd053dcc99), [original #2967](https://github.com/solwation/lunden-3d-apartment/issues/2967).
 Överfört: djupstyrd färgton och opacitet per fisk i den befintliga instansbatchen. Den publika promenadens egna fiskmodeller, färger, klocka, simning och ytringar används.
 [Strandbilder och verifiering](verification/367/README.md).
+
+## Tystare blåst, #396
+
+Källrevision [`002724608`](https://github.com/solwation/lunden-3d-apartment/commit/002724608), [original #3560](https://github.com/solwation/lunden-3d-apartment/issues/3560).
+Överfört: de lägre nivåerna och de bredare filtren i `WIND_SOUND` samt provet att inget filter kan vina. Den publika ljudgrafen,
+byarna och väggdämpningen är oförändrade.
