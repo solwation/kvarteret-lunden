@@ -14,11 +14,19 @@ This is a public, impersonal 3D walkthrough derived from solwation/lunden-3d-apa
 
 ## Realism Foundry 3D
 
-> **Shared models live in Realism Foundry 3D.** Before building or improving a
-> reusable 3D model, material or person, read
+> **Shared models live in Realism Foundry 3D.** Every new reusable 3D model,
+> material, animal or person is built there first, never in this project, even if
+> only this project needs it. Before building or improving one, read
 > [One shared model per thing](https://github.com/solwation/realism-foundry-3d/blob/main/DOWNSTREAM.md#one-shared-model-per-thing).
 > Merge this project's version with the shared one and improve that. Never create
-> a parallel or simplified model. Then use the shared one here.
+> a parallel or simplified model. Then use the shared one here. Placing, motion,
+> sound, light, text, brands and data stay in this project.
+
+Every improvement of a model is made in Foundry too (user, 2027-01-01): shape, fit, materials, detail levels and
+corrections. Editing the synced files, or a wrapper, extra mesh or shader here that changes how a shared model looks, is a
+local improvement and not allowed. If something is missing or wrong, file it in
+[Foundry](https://github.com/solwation/realism-foundry-3d/issues), change it there, and take the release. Options,
+measurements, placement and scene light stay here. A model this project already had moves to Foundry before it is improved.
 
 At startup, on resume, before touching shared materials and on every stable release
 notice, follow [DOWNSTREAM.md](https://github.com/solwation/realism-foundry-3d/blob/main/DOWNSTREAM.md).
