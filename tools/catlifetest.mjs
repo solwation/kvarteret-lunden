@@ -1,14 +1,13 @@
 // Public #322: node --test tools/catlifetest.mjs  (living outdoor cats, original #2125 6bbfb282: the pure catlife.js tests unchanged, then
-// the public's own consumers: the merged puppet rig, the shared fur material, the loop/exploration rest clock and passive-only use)
+// the public's own consumers: the puppet on Foundry's cat (#399), the loop/exploration rest clock and passive-only use)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { CAT_LIFE as L, CAT_SURFACE, OUTDOOR_CATS as C } from '../src/config.js';
+import { CAT_LIFE as L, CAT_MODEL as M, OUTDOOR_CATS as C } from '../src/config.js';
 import { sitChoice, groomKind, TailMotion, earYaw, earTwitch, stretchPose, bumps, moodOf, seedOf, approach } from '../src/catlife.js';
-import { createCatPuppet } from '../src/catpuppet.js';
-import { furState, bendPoint, TAIL_SLACK } from '../src/catfur.js';
-import { vertexCompileSlack } from '../src/vertexcompile.js';
+import { CatPuppet } from '../src/catpuppet.js';
+import { figurePose } from '../src/catfigure.js';
 import { OutdoorCats } from '../src/outdoorcats.js';
 
 const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -65,42 +64,35 @@ test('ears: towards the stimulus, bounded, twitches bounded and pure', () => {
 });
 
 const cats = (now) => new OutdoorCats({ scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), ground: () => 0, now: () => now });
-const tailRange = (c) => c.rig.parts.find((q) => q.o === c.p.parts.tail);
-const positions = (c, [a, b]) => Array.from(c.rig.geometry.attributes.position.array.slice(a * 3, b * 3));
 
-test('the public puppet: tail round its paws in a wrap block, ears twitch within bounds, the stretch bows it', () => {
-  const p = createCatPuppet(0x7b8188); p.initLife(seedOf('public-cat-3'));
+test('the public puppet: tail round its paws in a wrap block, ears twitch within bounds, the stretch bows it, sleep curls it up', () => {
+  const p = new CatPuppet('grey', seedOf('public-cat-3'));
   let t0 = L.sit.block; while (sitChoice(p.lifeSeed, t0 + 1) !== 'wrap') t0 += L.sit.block;
-  for (let i = 0; i < 90; i++) { p.lifeT = t0 + i / 30; p.sitLook(p.lifeT, true); p.pose(1 / 30); }
-  p.object.updateMatrixWorld(true);
-  assert.ok(p.tailWrap > 0.99, 'wrapped');
-  const tip = p.parts.tip.getWorldPosition(new THREE.Vector3()), paw = p.shoulder.children[1].getWorldPosition(new THREE.Vector3());
-  assert.ok(tip.z > paw.z - 0.06, `the tip is round in front by the paws (${tip.z.toFixed(3)} vs paw ${paw.z.toFixed(3)})`);
-  const R = CAT_SURFACE.ear.rotation;
+  for (let i = 0; i < 90; i++) { p.atEase(); p.lifeT = t0 + i / 30; p.sitLook(p.lifeT, true); p.pose(1 / 30); }
+  assert.ok(p.tailWrap > 0.99 && figurePose(p).wrap > 0.99, 'wrapped');
   let twitched = 0;
-  for (let i = 0; i < 3000; i++) { p.lifeT = 100 + i / 30; p.pose(1 / 30); for (const e of p.parts.ears) { const y = e.rotation.y - R[1]; assert.ok(Math.abs(y) <= L.ears.twitchAmp + 1e-9); twitched = Math.max(twitched, Math.abs(y)); } }
+  for (let i = 0; i < 3000; i++) { p.atEase(); p.lifeT = 100 + i / 30; p.pose(1 / 30); for (const e of p.earCur) { assert.ok(Math.abs(e) <= L.ears.twitchAmp + 1e-9); twitched = Math.max(twitched, Math.abs(e)); } }
   assert.ok(twitched > 0.05, `ears twitch ${twitched}`);
-  Object.assign(p, { stand: 1, wantStand: 1, wantWrap: 0, bow: null }); p.pose(0); const high = p.head.position.y;
-  p.bow = stretchPose(0.5); p.pose(0);
-  assert.ok(high - p.head.position.y > 0.06 && p.parts.body.rotation.x >= L.stretch.bow - 1e-9, `bowed ${(high - p.head.position.y).toFixed(3)} m`);
+  p.atEase(); p.wantStand = 1; p.pose(0); const up = figurePose(p); p.bow = stretchPose(0.5); const bowed = figurePose(p);
+  assert.ok(up.chest === 1 && up.hips === 1 && bowed.chest < 0.3 && bowed.hips === 1, 'the chest goes down, the hips stay up');
+  p.atEase(); p.shut = p.asleep = true; p.pose(0); const s = figurePose(p, p.figure); assert.ok(s.curl === 1 && s.eyes === 0 && s.hips === 0, 'curled up, eyes shut');
 });
 
-test('the merged outdoor rig: only the tail vertices bend on the CPU (the shader twin curve), one shared fur material', () => {
-  const o = cats(C.epoch + 5000), c = o.cats[4], p = c.p, [a, b] = [tailRange(c).start, tailRange(c).start + tailRange(c).n];
-  const before = positions(c, [0, c.rig.geometry.attributes.position.count]);
-  p.tailBend[0] = 0.5; p.tailBend[1] = 0.2; c.rig.write();
-  const after = positions(c, [0, c.rig.geometry.attributes.position.count]);
-  let moved = 0; for (let i = 0; i < after.length; i++) if (Math.abs(after[i] - before[i]) > 1e-7) { moved++; assert.ok(i >= a * 3 && i < b * 3, `only tail vertices move (${i})`); }
-  assert.ok(moved > 30, `tail vertices moved ${moved}`);
-  // the largest bend stays inside the registered slack of the fur material
-  const base = p.parts.tip.userData.base.clone();
-  assert.ok(base.length() * 2 * Math.sin(L.tail.max / 2) <= TAIL_SLACK);
-  assert.ok(bendPoint(new THREE.Vector3(0, 0, 1), 0, 0, 1).distanceTo(new THREE.Vector3(0, 0, 1)) < 1e-12);
-  // one shared fur material (one program key, one draw per cat, no texture) on near and far meshes
-  const m = c.mesh.material;
-  assert.ok(o.cats.every((x) => x.mesh.material === m) && furState(m) && m.customProgramCacheKey().endsWith('|catfur1'));
-  assert.equal(vertexCompileSlack(m), TAIL_SLACK);
-  assert.deepEqual([...furState(m).uCatFur.value.toArray()], [1, 1]); assert.equal(furState(m).uCatTail.value.z, 0, 'no shader bend: the CPU rig bends');
+test('#399: every cat is a Foundry body of its own coat, made near the visitor, walking with its own steps', async () => {
+  let t = C.epoch + 5000; const o = cats(t), c = o.cats[4]; o.now = () => t; o.nuzzle.next = Infinity; for (const b of o.cats) b.now = () => t;
+  const near = (d) => { const s = c.scheduled(t); o.camera.position.set(s.x + d, 0.5, s.z); };
+  near(C.drawDist + 20); o.update(); assert.ok(!c.group.visible && !Object.keys(c.p.figure.waiting).length, 'nothing is made far away');
+  near(20); o.update(); await c.p.figure.want('distant'); assert.ok(c.group.visible && !c.p.figure.models.light, 'the lighter body at a distance');
+  near(4); o.update(); await c.p.figure.want('light'); o.update();
+  const f = c.p.figure, tris = (d) => f.models[d].meshes.reduce((n, m) => n + m.geometry.index.count / 3, 0);
+  assert.equal(f.current, f.models.light); assert.ok(tris('distant') < tris('light') && tris('light') < 18000, `${tris('distant')} ${tris('light')}`);
+  assert.ok(c.nuzzleShape.y > 0.15 && c.nuzzleShape.z > 0.1, JSON.stringify(c.nuzzleShape));
+  while (!c.scheduled(t).walking) t += 1; near(4); o.update(); let phase = 0, last = null; const from = c.scheduled(t);
+  for (let i = 0; i < 40; i++) { t += 0.05; near(4); o.update(); if (last != null) phase += (c.p.gaitPhase - last + 2 * Math.PI) % (2 * Math.PI); last = c.p.gaitPhase; }
+  const to = c.scheduled(t); if (to.walking) assert.ok(phase > 2, `legs move with the way walked (${phase.toFixed(2)} rad over ${Math.hypot(to.x - from.x, to.z - from.z).toFixed(2)} m)`);
+  assert.ok([...Object.values(f.pose)].every(Number.isFinite)); assert.ok(M.spare > 0);
+  near(C.drawDist + 20); o.update(); assert.ok(!f.current && !Object.keys(f.models).length, 'let go again');
+  assert.equal(new Set([...C.cats, ...C.loops].map((s) => s.fur)).size, 12, 'twelve coats');
 });
 
 test('the rest clock: a loop cat stretches in the last seconds of a long ground rest and walks on, never while walking', () => {
@@ -119,7 +111,7 @@ test('the rest clock: a loop cat stretches in the last seconds of a long ground 
 });
 
 test('passive scenery only: the public consumers read no visitor, sound or prey stimulus', () => {
-  for (const f of ['src/outdoorcats.js', 'src/catpuppet.js', 'src/outdoorcatbrain.js'])
+  for (const f of ['src/outdoorcats.js', 'src/catpuppet.js', 'src/catfigure.js', 'src/outdoorcatbrain.js'])
     assert.ok(!/earAt|\.hear\(|wantCrouch|sfx|fish|toy|onPet|localStorage/.test(readFileSync(f, 'utf8')), f);
   assert.equal(moodOf('nuzzle'), 'happy'); assert.equal(moodOf('wash'), 'calm'); assert.equal(moodOf('sleep'), 'sleep');
 });

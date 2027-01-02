@@ -3339,3 +3339,11 @@ beskriver därför skript som bara finns i historiken (`ponyblanket*`, `pony-sur
 `duckcost270`, `ducksurface270`, `duckambient-check`, `duckmotion323browser`, `ducklife344browser`, `squirrelsurface271-*`, `squirrel325browser`,
 `riverfish274*`, `riverfishappearance*`, `riverfish-shape-check`).
 [Bilder och mätvärden](verification/397/README.md).
+
+## Utekatterna från Realism Foundry 3D, #399
+
+`node --test tools/catlifetest.mjs tools/foundrybundletest.mjs` och `node tools/outdoorcats-check.mjs` provar vanor, detaljnivåer, nosmöte och klättring på
+den verkliga kroppen. `tools/outdoorcats-view-check.mjs` och `tools/outdoorcats260-check.mjs` kör den riktiga appen.
+`tools/animals397browser.cjs BASE OUT NAMN [phone|desktop] cat` tar kattbilderna. Skripten `catshape268*`, `catshape-server.py` och `catlife322browser`
+i avsnitten ovan är borttagna tillsammans med den gamla kroppen, liksom kattprovet i `normalpackingtest`.
+[Bilder och mätvärden](verification/399/README.md).

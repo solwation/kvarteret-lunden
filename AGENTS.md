@@ -53,10 +53,11 @@ Deduplicate by target tag under this repository's issue workflow and queue prior
   Record pins, evidence, remaining risks and rollback on the host issue. Adopt stable releases promptly
   after checks pass. On incompatibility preserve the working pin and report a neutral reproduction upstream.
 
-- The animals (#397) are Foundry's `duck`, `squirrel`, `fish` and `pony`: trace them through `src/duckfigure.js`,
-  `src/squirrelmodel.js`, `src/riverfishmodel.js` and `src/ponymodel.js`, which hold only options, sizes and motion.
-  After an update run `node --test tools/duckfiguretest.mjs tools/squirrellifetest.mjs tools/ponymotiontest.mjs`,
-  `node tools/riverfish-check.mjs`, and compare `tools/animals397browser.cjs` before and after on desktop and phone.
+- The animals (#397, #399) are Foundry's `duck`, `squirrel`, `fish`, `pony` and `cat`: trace them through `src/duckfigure.js`,
+  `src/squirrelmodel.js`, `src/riverfishmodel.js`, `src/ponymodel.js` and `src/catfigure.js`, which hold only options, sizes and motion.
+  The cat is loaded from the bundle `src/foundry-cat.js`: rebuild it with `node tools/build-foundry.mjs` after every update.
+  Then run `node --test tools/duckfiguretest.mjs tools/squirrellifetest.mjs tools/ponymotiontest.mjs tools/catlifetest.mjs tools/foundrybundletest.mjs`,
+  `node tools/riverfish-check.mjs` and `node tools/outdoorcats-check.mjs`, and compare `tools/animals397browser.cjs` before and after on desktop and phone.
 
 ## Issues and orchestration
 

@@ -3883,6 +3883,14 @@ export const DUCK_MOTION = Object.freeze({
   wake: { angle: .34, length: 2.4, apex: .17, width: [.02, .16], alpha: .42, segments: 6, lift: .012, ease: 2.5, ripple: 9, maskEvery: .2, color: 0xe4ece9 },
 });
 
+// #399 (original #3552): Foundry's cats outdoors. `buildMs`: how long a model may be worked on in a frame (ms; computer, phone). `spare`: models kept when
+// nobody shows them. `run`: the speeds (m/s) between which the walk turns into a run. `curl`: s to curl up for sleep, and to uncurl. `ease`, `quick`:
+// how fast the head, and the eyes and the licking, follow what the cat is doing (1/s). `appear`: s for a new body to fade in. `breath`: how far the
+// ribs lift (m) and how fast (rad/s). `near`: metres beyond OUTDOOR_CATS.near where the near model is made, and where it is let go again. All *guess*.
+export const CAT_MODEL = Object.freeze({ buildMs: [6, 4], spare: 4, run: [0.9, 2.4], curl: [1.6, 0.6], ease: 11, quick: 26, appear: 0.25, breath: [0.0025, 1.7], near: [3, 9] });
+// `rise`: s to get up; `stride`: m in one stride before the model is there to ask.
+export const CAT_WALK = { rise: 0.3, stride: 0.285 };
+
 // Public #245: anonymous id-seeded exploration/animation guesses; no real-animal survey or personal profiles.
 export const OUTDOOR_CATS = {
  epoch:1793491200,drawDist:32,drawDistPhone:18,near:7,speed:.42,returnSpeed:.55,
@@ -3890,31 +3898,28 @@ export const OUTDOOR_CATS = {
  exploration:{daySeconds:86400,maxGoals:56,minGoals:8,speed:.55,initialRadius:100,growth:70,distanceCost:600,minRest:90,rest:1200,
  lazyGoalReduction:.6,curiosityBase:.4,repeatNovelty:.08,noise:.9,specialWeight:.25,homeLazyWeight:.25,seatReserve:2,cachePlans:12,footRadius:.12,roadMargin:.2,sampleStep:.25,maxDrop:.22,waterClear:.3,barrierCell:10,climbPitch:1.15,climbContactBlend:.3,climbMaxOffset:.5,climbPawInset:.005},
  nuzzle:{scan:3,chance:.65,cooldown:150,reach:5,minDistance:.7,speed:.32,turn:2.5,face:.12,arrive:.008,settle:.8,duration:3,timeout:25,maxHeadShift:.14,maxStep:.1,rub:.06,rubHz:[3,2],heartLift:.08,hearts:5,heartScale:2.5},
- cats:[{color:0x7b8188,zone:0,phase:0},{color:0x7b8188,zone:0,phase:140},{color:0x7b8188,zone:1,phase:60},{color:0x7b8188,zone:1,phase:300}],
+ cats:[{fur:'grey',zone:0,phase:0},{fur:'grey-and-white',zone:0,phase:140},{fur:'brown-tabby',zone:1,phase:60},{fur:'silver-tabby',zone:1,phase:300}],
  // Public #260: eight more anonymous loop cats from original f4038daae71cb0ac1c9ca1faeabc6d657f3ac223 (#1882). Routes, rests and phases
  // are the original's *guess* loops (each lap clockwise or anticlockwise by a clock hash, `vary`); names, breeds and personalities are
- // dropped and each body is one generic solid colour (*guess*). The loops are rechecked on the public scene by tools/outdoorcats260-check.mjs.
+ // dropped and each has one of Foundry's ordinary coats (`fur`, #399, *guess*). The loops are rechecked on the public scene by tools/outdoorcats260-check.mjs.
  loops:[
   // Lawn between Hus A/B: three bends (zero rest) keep the original loop clear of the public courtyard trunks at (-18.5,35.5), (-14.8,38.9), (-21,44.4).
-  {color:0x7f8b97,phase:420,rest:[0,0,40,90,35,70,0,60,0,80],route:[[-20,34],[-17.6,34.4],[-13.6,38.6],[-14,40],[-14,57],[-6,61],[-25,61],[-22,57],[-21,48],[-20.1,44.5]]},
-  {color:0xe6d9c2,phase:90,rest:[0,60,0,30,70,45,55,40],route:[[15,-170],[56,-170],[60,-168],[106,-168],[110,-170],[112,-193],[60,-196],[15,-193]]},
-  {color:0x7b8188,phase:510,rest:[30,70,40,60,35,45,50],route:[[-100,-60],[-76,-66],[-70,-100],[-85,-115],[-95,-145],[-105,-140],[-105,-90]]},
-  {color:0x6e5640,phase:200,rest:[60,30,75,40,0,50,35],route:[[-104,216],[-70,212],[-62,240],[-80,262],[-104,256],[-106,248],[-108,235]]},
-  {color:0xf2f0ea,phase:330,rest:[0,45,80,35,70,50,40,60],route:[[-166,194],[-196,198],[-200,200],[-235,215],[-250,200],[-230,170],[-190,165],[-160,180]]},
-  {color:0x17181a,phase:30,rest:[0,45,25,60,35,50,40,30],route:[[45,100],[79,105],[80,106],[108,104],[118,78],[100,74],[70,76],[48,80]]},
+  {fur:'blue',phase:420,rest:[0,0,40,90,35,70,0,60,0,80],route:[[-20,34],[-17.6,34.4],[-13.6,38.6],[-14,40],[-14,57],[-6,61],[-25,61],[-22,57],[-21,48],[-20.1,44.5]]},
+  {fur:'cream',phase:90,rest:[0,60,0,30,70,45,55,40],route:[[15,-170],[56,-170],[60,-168],[106,-168],[110,-170],[112,-193],[60,-196],[15,-193]]},
+  {fur:'brown-tabby-and-white',phase:510,rest:[30,70,40,60,35,45,50],route:[[-100,-60],[-76,-66],[-70,-100],[-85,-115],[-95,-145],[-105,-140],[-105,-90]]},
+  {fur:'tortoiseshell',phase:200,rest:[60,30,75,40,0,50,35],route:[[-104,216],[-70,212],[-62,240],[-80,262],[-104,256],[-106,248],[-108,235]]},
+  {fur:'white',phase:330,rest:[0,45,80,35,70,50,40,60],route:[[-166,194],[-196,198],[-200,200],[-235,215],[-250,200],[-230,170],[-190,165],[-160,180]]},
+  {fur:'black',phase:30,rest:[0,45,25,60,35,50,40,30],route:[[45,100],[79,105],[80,106],[108,104],[118,78],[100,74],[70,76],[48,80]]},
   // South of the river: the original loop crosses the public south carriageways (way 189432572 and the legacy parking crossings), so it is
   // replaced by a smaller loop on the grass between them (*guess*, checked on the public scene).
-  {color:0xe8d8b8,phase:600,rest:[90,150,80,110,100,120],route:[[-20,346],[-9,345],[-8,354],[-12,361],[-18,360],[-21,352]]},
-  {color:0x2a2b2e,phase:250,rest:[70,35,60,50,40,45],route:[[-35,170],[0,175],[5,215],[-20,235],[-55,225],[-60,190]]},
+  {fur:'red-tabby',phase:600,rest:[90,150,80,110,100,120],route:[[-20,346],[-9,345],[-8,354],[-12,361],[-18,360],[-21,352]]},
+  {fur:'tuxedo',phase:250,rest:[70,35,60,50,40,45],route:[[-35,170],[0,175],[5,215],[-20,235],[-55,225],[-60,190]]},
  ].map(c=>({...c,vary:true})),
 };
 
 // Public #322: reviewed neutral import of original #2125 (6bbfb282), values unchanged; the public uses fur, tail, ears, sit and stretch
 // (no crouch/stalk consumer: the public cats have no prey).
-// #2125: living cats (src/catlife.js pure helpers, src/catfur.js shader). All numbers *guess*, tuned by eye on the component views.
-// fur: strand clumps per metre across/along the lie of the coat (`freq`, `along`), their ±`streak` brightness, faded out once a clump is
-// smaller than `fade` px-ish (fwidth), the lie of the fur in each part's local frame (`dir`: back and down), a strand highlight
-// (Kajiya-Kay, exponent `shine`, strength `sheen`, `white` of it untinted so dark coats still shine); `naked` scales both for a sphynx.
+// #2125: living cats (src/catlife.js pure helpers). All numbers *guess*, tuned by eye on the component views.
 // tail: a spring (`stiff`, `damp`) trails the body's turn rate (`follow` rad per rad/s), mood flicks (per mood: flicks per second `rate`,
 // size `amp` rad, length `len` s, a constant `sway` rad at `hz`), `lift` rad up for an alert tail; every output bounded by `max`/`maxLift`.
 // ears: turned towards a sound or movement (up to `max` rad, at `speed` rad/s), a stimulus heard is followed `hold` s, the visitor
@@ -3923,7 +3928,6 @@ export const OUTDOOR_CATS = {
 // looking about with `weights`; `flank` of grooming cycles lick the flank. stretch: after `after` s at rest it stretches for `secs` s
 // as it gets up (front legs out, chest down, `bow` rad, `chest` m). crouch: a stalking cat's legs fold to (1 − `legs`), head `head` m low.
 export const CAT_LIFE = {
-  fur: { freq: 330, along: 0.16, streak: 0.11, fade: [0.35, 1], dir: [0, -0.55, -1], shine: 36, sheen: 0.3, white: 0.35, naked: 0.25 },
   tail: { stiff: 26, damp: 7, follow: 0.22, max: 0.75, maxLift: 0.35, lift: 0.18,
     moods: { calm: { rate: 0.07, amp: 0.22, len: 0.9, sway: 0.05, hz: 0.35 }, sleep: { rate: 0.02, amp: 0.1, len: 1.2, sway: 0, hz: 0 },
       alert: { rate: 0.35, amp: 0.3, len: 0.45, sway: 0.04, hz: 1.4 }, stalk: { rate: 0.9, amp: 0.22, len: 0.3, sway: 0.03, hz: 2.6 },
@@ -4090,16 +4094,6 @@ export const FOOTBALL_SITE = {
   colors: { line: 0xf0efe6, frame: 0xe3e5e4, net: 0xc6ccc8, wood: 0x986b45, metal: 0x686e72 },
 };
 
-// Public #268: neutral surface guesses selectively adapted from original #1918, 8e226fa183ade3ccc1bfb638427bc75e2120d7b6.
-// No individual profile or colour pattern. Existing public pose pivots and palette remain authoritative; nose contact follows its surface.
-export const CAT_SURFACE = {
- segments:{small:[8,6],main:[12,8],muzzle:[12,8],eye:[8,6],limb:8,ear:[4,3]},
- bodyWidth:.9,bodyTaper:.12,bodyDepth:.94,neckForward:.5,
- headWidth:[.9,.12,.28,.5],headFrontDepth:.91,
- eye:[.0105,.0072,.003],pupil:[.0026,.0062,.0012],eyePosition:[.031,.012,.054],pupilDepth:.0025,eyeYaw:.3,eyeProfile:[.22,.8],
- shut:{scale:[.0105,.0014,.0015],y:.01,z:.056},muzzleHeight:[.63,.16],muzzleDepth:[.76,.24],
- nose:{scale:[.0075,.005,.006],y:-.012,muzzleDepth:.67,offset:.004},ear:{width:.029,taper:.75,base:-.012,height:.052,back:-.012,rim:.005,recess:.008,position:[.045,.056,-.005],rotation:[-.12,0,-.18]},limbBulge:[1.04,1.08]
-};
 
 // Public #397 (original #3554): Realism Foundry 3D's mallards. `size`: 1 is a 53 cm drake, and real ones are 50-65 cm. `bill`: where the two
 // bills meet before the breast (m, over the bird's own place, half of it in the water), measured on the model by tools/duckfiguretest.mjs.

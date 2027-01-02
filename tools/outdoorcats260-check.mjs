@@ -19,8 +19,8 @@ try{
  for(const k of shots){report['view'+k]=await page.evaluate(k=>{const A=lundenViewer,o=A.ambientCats,c=o.cats[o.cats.length-8+k];o.nuzzle.next=Infinity;
    // The loop's longest rest stop: place the camera 3.5 m away at eye height and look at the cat.
    const leg=c.spec.rest.indexOf(Math.max(...c.spec.rest));let t=0;for(;t<8000;t+=5){window.__clock=1793491200+t;const q=c.scheduled();if(!q.walking&&q.leg===leg)break;}const s=c.scheduled(),y=o.ground(s.x,s.z);A.camera.position.set(s.x+2.5,y+1.4,s.z+2.5);A.camera.lookAt(s.x,y+.2,s.z);A.camera.updateMatrixWorld(true);o.update(false);A.scene.updateMatrixWorld(true);
-   const render=()=>{A.renderer.render(A.scene,A.camera);return{calls:A.renderer.info.render.calls,triangles:A.renderer.info.render.triangles}};const vis=o.cats.map(c=>c.mesh.visible);o.cats.forEach(c=>c.mesh.visible=false);const before=render();o.cats.forEach((c,i)=>c.mesh.visible=vis[i]);const after=render();
-   return{loop:k,id:c.id,clock:window.__clock,at:[s.x,y,s.z],activity:s.activity,visible:c.mesh.visible,near:c.state.near,visibleCats:vis.filter(Boolean).length,before,after,delta:{calls:after.calls-before.calls,triangles:after.triangles-before.triangles}};},k);
+   const render=()=>{A.renderer.render(A.scene,A.camera);return{calls:A.renderer.info.render.calls,triangles:A.renderer.info.render.triangles}};const vis=o.cats.map(c=>c.group.visible);o.cats.forEach(c=>c.group.visible=false);const before=render();o.cats.forEach((c,i)=>c.group.visible=vis[i]);const after=render();
+   return{loop:k,id:c.id,clock:window.__clock,at:[s.x,y,s.z],activity:s.activity,visible:c.group.visible,near:c.state.near,visibleCats:vis.filter(Boolean).length,before,after,delta:{calls:after.calls-before.calls,triangles:after.triangles-before.triangles}};},k);
   assert.ok(report['view'+k].visible);await page.screenshot({path:`${out}/loop-${k}.png`});}
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.external,[]);
 }finally{await browser.close();await writeFile(`${out}/browser.json`,JSON.stringify(report,null,1)+'\n');}

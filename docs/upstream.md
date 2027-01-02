@@ -5007,3 +5007,21 @@ Borttaget här: de gamla modellerna och deras ytor (`duckmodel.js`, `riverfishsu
 Inte överfört: matning, klapp, hjärtan, poäng, fiske och samling, ponnyernas namn och ljud samt delat läge mellan besökare.
 Måsar, kråkfåglar och småfåglar (original #3555) finns inte i den publika versionen och är inte aktuella.
 [Bilder och mätvärden](verification/397/README.md).
+
+## Utekatterna från Realism Foundry 3D, #399
+
+Källor i originalet: [`a70779dfa`](https://github.com/solwation/lunden-3d-apartment/commit/a70779dfa),
+[`4001d4ffd`](https://github.com/solwation/lunden-3d-apartment/commit/4001d4ffd) och
+[`def1afc67`](https://github.com/solwation/lunden-3d-apartment/commit/def1afc67) ([#3552](https://github.com/solwation/lunden-3d-apartment/issues/3552)).
+Modellen är Foundry v0.40.1, `8a2ab8d7049b875eac4cbdc79bf25e74c9345533`, modulen `cat`.
+
+Överfört: `src/catfigure.js` (kroppen görs några millisekunder i taget när någon kommer nära, två detaljnivåer, rörelserna), dockans vanor i `src/catpuppet.js`
+och nos- och väggkontakten i `src/catcontact.js`. Kattens modul läser en TypeScript-fil som en webbläsare inte kan ladda direkt, så
+`tools/build-foundry.mjs` buntar den till `src/foundry-cat.js`. Resor, slingor, tider, nosmöten och avstånd är de publika som förut.
+
+Publikt val: de tolv katterna har var sin av Foundrys vanliga pälsar (`fur` i `OUTDOOR_CATS`), och nedför en vägg klättrar katten baklänges med magen mot teglet.
+
+Borttaget här: den gamla kroppen, `src/catfur.js`, `src/catsurface.js`, `CAT_SURFACE`, `CAT_LIFE.fur` och de skript som bara mätte dem.
+
+Inte överfört: klapp, matning, att bära katten, raser, namn, ljud, kattkort, smygande på byten och övergången till en vanlig inomhuskatt.
+[Bilder och mätvärden](verification/399/README.md).
