@@ -1,0 +1,101 @@
+{
+ "errors": [],
+ "views": {
+  "duck-water": {
+   "note": {
+    "kinds": [
+     null,
+     null
+    ],
+    "apart": 2.677971007577239
+   },
+   "cost": {
+    "calls": 4,
+    "triangles": 5248
+   },
+   "frame": {
+    "calls": 30,
+    "triangles": 365519
+   }
+  },
+  "duck-shore": {
+   "note": {
+    "kinds": [
+     null,
+     "preen"
+    ],
+    "apart": 2.7163362152655477
+   },
+   "cost": {
+    "calls": 2,
+    "triangles": 2624
+   },
+   "frame": {
+    "calls": 648,
+    "triangles": 878017
+   }
+  },
+  "squirrel": {
+   "note": {},
+   "cost": {
+    "calls": 1,
+    "triangles": 3118
+   },
+   "frame": {
+    "calls": 227,
+    "triangles": 752841
+   }
+  },
+  "squirrel-eat": {
+   "note": {},
+   "cost": {
+    "calls": 1,
+    "triangles": 3118
+   },
+   "frame": {
+    "calls": 227,
+    "triangles": 752841
+   }
+  },
+  "fish": {
+   "note": {
+    "n": 1.5,
+    "t": 60,
+    "x": -91.24365394834778,
+    "y": -7.138360778794039,
+    "z": 185.76279437902838,
+    "species": "gädda"
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 822
+   },
+   "frame": {
+    "calls": 25,
+    "triangles": 408630
+   }
+  },
+  "ponies": {
+   "note": {},
+   "cost": {
+    "calls": 1,
+    "triangles": 5304
+   },
+   "frame": {
+    "calls": 298,
+    "triangles": 767807
+   }
+  },
+  "ponies-winter": {
+   "note": {},
+   "cost": {
+    "calls": 2,
+    "triangles": 5444
+   },
+   "frame": {
+    "calls": 297,
+    "triangles": 689465
+   }
+  }
+ }
+}
