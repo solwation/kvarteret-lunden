@@ -1,0 +1,89 @@
+{
+ "errors": [],
+ "views": {
+  "cat-sit": {
+   "note": {
+    "cats": 1,
+    "near": 1
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 2728
+   },
+   "frame": {
+    "calls": 28,
+    "triangles": 355509
+   }
+  },
+  "cat-walk": {
+   "note": {
+    "cats": 1,
+    "near": 1
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 2728
+   },
+   "frame": {
+    "calls": 42,
+    "triangles": 473594
+   }
+  },
+  "cat-sleep": {
+   "note": {
+    "cats": 1,
+    "near": 1
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 2728
+   },
+   "frame": {
+    "calls": 13,
+    "triangles": 295988
+   }
+  },
+  "cat-climb": {
+   "note": {
+    "cats": 2,
+    "near": 2
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 2728
+   },
+   "frame": {
+    "calls": 98,
+    "triangles": 639293
+   }
+  },
+  "cat-greet": {
+   "note": {
+    "cats": 2,
+    "near": 2
+   },
+   "cost": {
+    "calls": 2,
+    "triangles": 5456
+   },
+   "frame": {
+    "calls": 13,
+    "triangles": 290803
+   }
+  },
+  "cat-far": {
+   "note": {
+    "cats": 1,
+    "near": 0
+   },
+   "cost": {
+    "calls": 1,
+    "triangles": 2728
+   },
+   "frame": {
+    "calls": 28,
+    "triangles": 355721
+   }
+  }
+ }
+}
