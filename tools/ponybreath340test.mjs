@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { breathCold, stepPonyBreath, ponyMuzzle, PonyBreath } from '../src/ponybreath.js';
-import { PONY_BREATH as B, PONY_SURFACE as S } from '../src/config.js';
+import { PONY_BREATH as B } from '../src/config.js';
+import { ponyFigure } from '../src/ponymodel.js';
 
 test('cold curve retains warm cutoff/full cold and seasonal snow minimum without a weather source',()=>{
   assert.equal(breathCold(9),0);assert.equal(breathCold(20),0);assert.equal(breathCold(-1),1);
@@ -15,14 +16,15 @@ test('breath has state cadence, no catch-up burst and no paused/warm emission',(
   assert(count>=2&&count<=4);const before=s.t;assert.equal(stepPonyBreath(s,0,'idle',.7),0);assert.equal(s.t,before);
   assert.equal(stepPonyBreath(s,1000,'walk',.7),0,'long frame is bounded, no accumulated burst');
 });
-test('muzzle follows own procedural head and instance scale/yaw, with two distinct nostrils',()=>{
-  const p={neck:0,headYaw:0},at=new T.Vector3(),dir=new T.Vector3(),m=new T.Matrix4();
-  ponyMuzzle(p,m,-1,at,dir);const left=at.clone(),standing=at.y;
-  ponyMuzzle(p,m,1,at,dir);assert(Math.abs(at.distanceTo(left)-2*S.nostrils.at[2])<1e-8);
-  assert(Math.abs(dir.length()-1)<1e-8);p.neck=1.5;ponyMuzzle(p,m,1,at,dir);assert(at.y<standing-.5&&dir.y<-.9);
-  p.neck=0;const plain=at.clone();ponyMuzzle(p,m,1,plain,dir);
-  m.makeRotationY(Math.PI/2).scale(new T.Vector3(2,2,2)).setPosition(10,3,20);
-  ponyMuzzle(p,m,1,at,dir);assert(at.distanceTo(plain.applyMatrix4(m))<1e-8);assert(dir.x>0&&Math.abs(dir.length()-1)<1e-8);
+test('the puffs leave Foundry\'s own nostrils, one each side, and follow the head down to the grass',()=>{
+  const f=ponyFigure({look:'grey',rug:'blue',coat:0xdddbd5,accent:0x93918c}),{head,neck}={head:f.bones.Joint_Head,neck:f.bones.Joint_Neck},at=new T.Vector3(),left=new T.Vector3(),dir=new T.Vector3();
+  f.object.updateMatrixWorld(true);ponyMuzzle(head.matrixWorld,-1,left,dir);ponyMuzzle(head.matrixWorld,1,at,dir);
+  assert(Math.abs(at.distanceTo(left)-2*B.nostril)<1e-6);assert(Math.abs(dir.length()-1)<1e-6&&dir.z>0);
+  const mesh=f.skinnedMesh,p=mesh.geometry.attributes.position,v=new T.Vector3(),nose=new T.Vector3(0,0,-9);mesh.skeleton.update();
+  for(let i=0;i<p.count;i++){mesh.applyBoneTransform(i,v.fromBufferAttribute(p,i));if(v.z>nose.z)nose.copy(v);}
+  assert(at.clone().setX(0).distanceTo(nose.setX(0))<.16,`at the nose: ${at.toArray()} ${nose.toArray()}`);
+  const standing=at.y;neck.rotateX(1.5);f.object.position.set(10,3,20);f.object.updateMatrixWorld(true);ponyMuzzle(head.matrixWorld,1,at,dir);
+  assert(at.y-3<standing-.5,'down in the grass');assert(Math.abs(at.x-10)<.2);
 });
 test('one capped pool: no texture, correct depth, live upload, wind drift, expiry and zero draw range',()=>{
   const scene=new T.Scene(),pool=new PonyBreath(scene),at=new T.Vector3(),dir=new T.Vector3(0,0,1);
@@ -39,7 +41,7 @@ test('real public paddock uses only snow proxy; hidden/far/warm have zero puffs 
   const {Paddock}=await import('../src/paddock.js'),scene=new T.Scene(),camera=new T.PerspectiveCamera();
   const p=new Paddock({scene,camera,ground:()=>0});const q=p.ponies[0];camera.position.set(q.x,2,q.z+3);
   p.update(.1);assert.equal(p.breathPuffs.n,0);p.snowy=true;p.update(0);assert.equal(p.breathPuffs.n,0);
-  p.update(.1);assert(p.breathPuffs.n>0);assert.equal(scene.children.filter(o=>o.name==='pony-breath').length,1);assert.equal(p.mesh.count,2);
+  p.update(.1);assert(p.breathPuffs.n>0);assert.equal(scene.children.filter(o=>o.name==='pony-breath').length,1);assert.equal(p.mesh.children.length,2);
   p.update(.1,true);assert.equal(p.breathPuffs.n,0);p.snowy=false;p.update(.1);assert.equal(p.breathPuffs.n,0);
   p.snowy=true;camera.position.set(10000,2,10000);p.update(.1);assert.equal(p.breathPuffs.n,0);
 });

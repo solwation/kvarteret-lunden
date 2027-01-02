@@ -1,4 +1,4 @@
-// Public #344 (original #2202, a5983bfa; neutral parts only): pure local mallard day/night schedule and resting body pose.
+// Public #344 (original #2202, a5983bfa; neutral parts only): pure local mallard day/night schedule.
 // No world, audio, random or network state.
 import { DUCK_LIFE as L } from './config.js';
 export { L as DUCK_LIFE };
@@ -8,10 +8,4 @@ export function duckNight(hour = 12) {
   if (!Number.isFinite(hour)) return 0;
   hour = ((hour % 24) + 24) % 24;
   return hour >= 12 ? smooth((hour - L.dusk[0]) / (L.dusk[1] - L.dusk[0])) : 1 - smooth((hour - L.dawn[0]) / (L.dawn[1] - L.dawn[0]));
-}
-/** Body-level rest pose (the public mesh has no neck): a slight crouch, forward tuck and slow breathing, scaled by `weight`. */
-export function duckSleepPose(out, weight, time = 0) {
-  out.ty += (-L.crouch + L.breath * Math.sin(time * 1.8)) * weight;
-  out.pitch += L.tuck * weight;
-  return out;
 }

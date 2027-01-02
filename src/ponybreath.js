@@ -1,7 +1,7 @@
 // Public #340: reviewed breath-only adaptation of original #2188 b0fb6260.
 // No character, audio or weather dependencies; one bounded point pool for both scenery ponies.
 import * as THREE from 'three';
-import { PONY_BREATH as B, PADDOCK as P, PONY_SURFACE as S } from './config.js';
+import { PONY_BREATH as B } from './config.js';
 
 const clamp = x => Math.max(0, Math.min(1, Number(x) || 0));
 const smooth = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
@@ -17,16 +17,11 @@ export function stepPonyBreath(state,dt,pose,cold) {
   return cold;
 }
 
-const base=new THREE.Vector3(...P.pony.neck), tip=base.clone().add(new THREE.Vector3(0,Math.cos(.66),Math.sin(.66)).multiplyScalar(.72));
-const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),hd=new THREE.Vector3(0,-Math.sin(.91),Math.cos(.91)),hu=new THREE.Vector3(0,Math.cos(.91),Math.sin(.91));
-// Exact head/neck rotation order from public ponyMaterial.animate; nostrils from its own geometry.
-export function ponyMuzzle(pony,matrix,side,to,dir) {
-  const [along,up,across]=S.nostrils.at, neck=pony.neck, yaw=pony.headYaw;
-  to.copy(hd).multiplyScalar(along).addScaledVector(hu,up);to.x+=side*across;
-  to.applyAxisAngle(X,-neck*.55).applyAxisAngle(Y,yaw*.6).add(tip).sub(base)
-    .applyAxisAngle(X,neck).applyAxisAngle(Y,yaw*.4).add(base).applyMatrix4(matrix);
-  dir.copy(hd).applyAxisAngle(X,-neck*.55).applyAxisAngle(Y,yaw*.6)
-    .applyAxisAngle(X,neck).applyAxisAngle(Y,yaw*.4).transformDirection(matrix);
+/** #397 (original #2188): a nostril (`side` -1 or 1) in the world into `to` and the way the head points into `dir`, from the head joint's world
+ *  matrix, so that a grazing pony's puff is down in the grass and a watching one's is level. */
+export function ponyMuzzle(matrix,side,to,dir) {
+  to.set(B.muzzle[0]+side*B.nostril,B.muzzle[1],B.muzzle[2]).applyMatrix4(matrix);
+  dir.set(...B.snout).transformDirection(matrix);
   return to;
 }
 

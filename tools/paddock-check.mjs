@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-// #76 (original #1280/#1295): the pony paddock: one fence mesh, one instanced pony mesh, ponies stay inside, nothing is a target,
+// #76 (original #1280/#1295): the pony paddock: one fence mesh, two pony figures, ponies stay inside, nothing is a target,
 // the fence and gate stop a real walk, the stile is walked over, screenshots. node tools/paddock-check.mjs [base-url] [screenshot-dir]
 const base=process.argv[2]??'http://localhost:8238',out=process.argv[3]??'artifacts/paddock';
 await mkdir(out,{recursive:true});
@@ -17,9 +17,9 @@ try{
  const res=await page.evaluate(async()=>{
   const T=await import('three'),geo=await import(new URL('/src/paddockgeo.js',location.origin)),{groundY,treeFeet}=await import(new URL('/src/surroundings.js',location.origin)),fw=await import(new URL('/src/farwalk.js',location.origin));
   const {paddock:p,navigation:n,camera,scene,renderer}=window.lundenViewer,dt=1/60,R=[];
-  const tris=m=>(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;
-  R.push(['one fence mesh and one instanced pony mesh (two ponies)',!!p&&p.mesh.count===2&&p.fence.isMesh,`fence ${tris(p.fence)} tris, pony ${tris(p.mesh)} each, ${tris(p.mesh)*p.mesh.count} submitted`]);
-  R.push(['triangle budgets',tris(p.fence)<12000&&tris(p.mesh)<=3000,'']);
+  const body=()=>p.figures[0].skinnedMesh,tris=m=>(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;
+  R.push(['one fence mesh and two pony figures',!!p&&p.figures.length===2&&p.fence.isMesh,`fence ${tris(p.fence)} tris, pony ${tris(body())} each`]);
+  R.push(['triangle budgets',tris(p.fence)<12000&&tris(body())<=10000,'']);
   R.push(['trough, shelter and waypoints',!!p.spots.trough&&!!p.spots.shelter&&p.waypoints.length>50,String(p.waypoints.length)]);
   {const sh=await import(new URL('/src/paddockshelter.js',location.origin)),{PADDOCK:PD}=await import(new URL('/src/config.js',location.origin)),sp=p.spots.shelter,T=p.spots.trough;
    const f=sh.footprintGround(p.ground,sp.x,sp.z,sp.yaw),tg=[-1,0,1].flatMap(i=>[-1,0,1].map(j=>p.ground(T.x+i*0.9,T.z+j*0.3))),gd=Math.hypot(sp.x-p.gate.x,sp.z-p.gate.z);
@@ -89,8 +89,7 @@ try{
    const start=p.ponies.map(q=>[q.x,q.z]),winterUnder=()=>p.ponies.every((q,i)=>{const sp=p.stable(i);return sp&&Math.hypot(q.x-sp.x,q.z-sp.z)<0.1&&!q.gone;});
    applySeason(1);let gone=0,maxJump=0;
    for(let i=0;i<3000;i++){const before=p.ponies.map(q=>[q.x,q.z]);p.update(0.1,false,0);p.ponies.forEach((q,j)=>{gone+=q.gone?1:0;maxJump=Math.max(maxJump,Math.hypot(q.x-before[j][0],q.z-before[j][1]));if(!geo.insideFence(q.x,q.z,1.0))outside++;});}
-   const matrix=new T.Matrix4(),scale=new T.Vector3(),pos3=new T.Vector3(),rot=new T.Quaternion();
-   const scales=p.ponies.map((q,i)=>{p.mesh.getMatrixAt(i,matrix);matrix.decompose(pos3,rot,scale);return scale.x;});
+      const scales=p.figures.map(f=>f.object.scale.x);
    R.push(['snow months: two full-size ponies walk into the visible shed without disappearing',p.winter&&winterUnder()&&p.mesh.visible&&scales.every(s=>s>0.9)&&gone===0&&maxJump<0.6&&outside===0&&p.ponies.some((q,i)=>Math.hypot(q.x-start[i][0],q.z-start[i][1])>3),JSON.stringify({gone,maxJump,scales,under:winterUnder()})]);
    applySeason(7);for(let i=0;i<1800;i++)p.update(0.1,false,0);
    R.push(['summer releases both ponies back into the paddock',!p.winter&&p.ponies.every(q=>!q.gone&&!q.spot)&&p.mesh.visible&&p.ponies.every(q=>geo.insideFence(q.x,q.z,1))&&p.ponies.some((q,i)=>Math.hypot(q.x-p.stable(i).x,q.z-p.stable(i).z)>3),'']);

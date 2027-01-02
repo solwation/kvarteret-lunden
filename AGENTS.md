@@ -53,6 +53,11 @@ Deduplicate by target tag under this repository's issue workflow and queue prior
   Record pins, evidence, remaining risks and rollback on the host issue. Adopt stable releases promptly
   after checks pass. On incompatibility preserve the working pin and report a neutral reproduction upstream.
 
+- The animals (#397) are Foundry's `duck`, `squirrel`, `fish` and `pony`: trace them through `src/duckfigure.js`,
+  `src/squirrelmodel.js`, `src/riverfishmodel.js` and `src/ponymodel.js`, which hold only options, sizes and motion.
+  After an update run `node --test tools/duckfiguretest.mjs tools/squirrellifetest.mjs tools/ponymotiontest.mjs`,
+  `node tools/riverfish-check.mjs`, and compare `tools/animals397browser.cjs` before and after on desktop and phone.
+
 ## Issues and orchestration
 
 Read [CLAUDE.md](CLAUDE.md) for the mandatory issue lifecycle and [.claude/commands/orkester.md](.claude/commands/orkester.md) for `/orkester`. Changes in this repository require issues too. The user explicitly requested on 2026-10-16 that issues for this project live in `solwation/kvarteret-lunden`. Claim, label, verify and close them here; coordination lives in issue #4. Original-only work stays in the original repository.

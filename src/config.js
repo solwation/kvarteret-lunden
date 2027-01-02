@@ -3047,27 +3047,10 @@ export const DECAL_OFFSET = { factor: -1, units: -2 };
 // `curious` m (never nearer than `keep` m to the fence line); `viewDist` m from the paddock centre beyond which the ponies are
 // neither simulated nor drawn; `waypoint` m grid of places they walk between (flat, clear of trees, the river and the fence).
 // `track` m wide worn ribbon inside the fence. Two anonymous ponies: one light grey, one bay with a star.
-// #269: neutral surface estimates adapted from original #1919; retained 1.32 m rig/rug frame.
-export const PONY_SURFACE = {
-  radialSegments: 12, longitudinalSteps: 2, legSteps: 1, splineTension: .5,
-  // t along the retained neck/head axes, crest offset, half-width, half-depth.
-  neck: [[-.14,.01,.15,.20],[.08,-.015,.18,.27],[.26,-.005,.145,.21],[.46,.02,.115,.16],[.62,.02,.1,.13],[.74,0,.09,.115]],
-  head: [[-.04,0,.082,.10],[.08,-.008,.097,.118],[.18,-.02,.087,.105],[.34,-.012,.061,.074],[.46,-.006,.066,.070],[.54,0,.072,.064],[.58,0,.045,.035]],
-  star: [[.20,.082,.012,.006],[.245,.075,.024,.007],[.285,.067,.010,.006]],
-  eyes: { at: [.14,.035,.092], scale: [.006,.020,.029] },
-  nostrils: { at: [.505,.005,.067], scale: [.005,.017,.023] },
-  faceSegments: [6,4],
-  hair: { radial: 6, steps: 1, offsets: [-.024,0,.024], width: .012, depth: .04,
-    mane: [[0,.22],[.25,.22],[.5,.21],[.78,.16]],
-    forelock: [[-.025,.125],[.05,.145],[.17,.11]],
-    tail: [[1.2,-.72,.025,.035],[1.1,-.85,.028,.035],[.75,-.92,.025,.025],[.2,-.9,.006,.006]] },
-  ears: [[0,.024,.015],[.055,.035,.018],[.115,.020,.009],[.155,.002,.002]],
-};
 
 // #324 (port of original #2127 09d773af; all *guess*, by eye; no measured horse data): the ponies' secondary motion in
 // src/ponymotion.js. `shift`: weight moves between the legs every `period` s (min, max) — the body rolls `roll` rad about its
-// ground line (the winter rug shares that matrix); `rest`/`toe`/`hip` belong to the original's rigged legs (unused by the public's
-// instanced pony). `chew` Hz and nod rad with the head down. `ears`: each ear turns up to `turn` rad on its own every `period` s,
+// ground line (the winter rug follows); `rest`/`toe`/`hip` rad bend the unloaded hind leg. `chew` Hz and nod rad with the head down. `ears`: each ear turns up to `turn` rad on its own every `period` s,
 // `back` rad flattened by a fly. `tail`: a damped spring chain (`stiff`/`damp`, `lag` per joint) driven by the site wind (`wind` rad at
 // full power, `lift` for a tail wind) and the idle sway; `max` bounds every joint. `mane` m of hair displacement at full wind
 // (`ripple` m), at most `max` m. `flies`: in `months` (and dry weather) a fly lands every `interval` s: the skin twitches (`twitch`
@@ -3088,7 +3071,8 @@ export const PONY_MOTION = {
 export const PONY_BREATH = { warm:9, cold:-1, snowMin:.7, range:45, max:24, maxDt:.1,
   period:{idle:3.2,graze:3.8,watch:2.8,walk:2.2}, plume:[.8,1.1,1.5], gap:.09, alpha:.95, scale:2,
   speed:.6, rise:.03, drag:2.2, buoyancy:.06, life:1.1, size:.11, grow:[.7,2.7], fadeIn:.1,
-  color:[.92,.95,1], wind:.12 };
+  color:[.92,.95,1], wind:.12,
+  muzzle:[0,-.4,.36], snout:[0,-.73,.68], nostril:.05 }; // (#397: the nose in the head joint's frame, m, and the way it points; each nostril beside it)
 
 export const PADDOCK = {
   field: '237019759', inset: 1.2, postStep: 3, post: { w: 0.13, h: 1.3 }, rails: [0.55, 0.95, 1.25], rail: { w: 0.06, h: 0.12 },
@@ -3096,8 +3080,9 @@ export const PADDOCK = {
   // (Paddock.greet) on waypoints `near` [min, max, preferred] m from the visitor within `cone` rad of the view axis so that they are in view and large on arrival
   track: { w: 0.9, inset: 3.2, color: 0x80724c }, color: 0x7f9a4f,
   wood: [0x8a6a45, 0x7d5f3d, 0x94754d], waypoint: 5, treeClear: 2.6, riverClear: 7, maxSlope: 0.3, viewDist: 280, curious: 40, keep: 2.5,
-  pony: { withers: 1.32, neck: [0, 1.12, 0.55], speed: 0.85, turn: 1.4, graze: [6, 16], idle: [3, 8], gap: 2.2,
-    animals: [{ coat: 0xdddbd5, accent: 0x93918c, seed: 7 }, { coat: 0x7a4426, accent: 0x1b1410, seed: 19, star: true }], // grey/white with a lighter-grey mane, tail and legs; bay with black points and a white star
+  pony: { withers: 1.32, speed: 0.85, turn: 1.4, graze: [6, 16], idle: [3, 8], gap: 2.2,
+    animals: [{ look: 'grey', rug: 'blue', coat: 0xdddbd5, accent: 0x93918c, seed: 7 }, { look: 'bay', rug: 'wine', coat: 0x7a4426, accent: 0x1b1410, seed: 19, star: true }], // grey/white with a lighter-grey mane, tail and legs; bay with black points and a white star. `look`/`rug`: Foundry's coat and winter rug
+    near: 14, // m from the eye to which a pony has Foundry's full body (#397, original #3558; not on phones, *guess*)
   },
   // Grazing (#1315, all *guess*): the paddock's long grass is ONE instanced mesh of crossed-blade tufts (a jittered grid every `spacing` m, `w` m wide,
   // `colors` base -> tip) whose height the vertex shader takes from a coarse `cell` m grass-length mask (0 grazed .. 1 long): `long` / `short` m tall. A grazing
@@ -3110,10 +3095,6 @@ export const PADDOCK = {
   // browser-storage key (at most every `save` s) with its time stamp and caught up on the next visit. (all *guess*)
   grass: { cell: 1.5, spacing: 1.0, w: 1.2, long: 0.28, short: 0.02, blades: 11, colors: [0x4a7a2a, 0x93b457], reach: 1.15, bite: 1.3, rate: 0.6, regrow: 1 / (72 * 3600), save: 20,
     patches: 10, radius: [4, 9], level: 0.05, around: 4, tries: 4, hungry: 0.35, period: 0.15, margin: 1.6 },
-  // #103 (original #1397): assumed winter rugs in the pony's existing 1.32 m local frame; open neck/underside, no cloth simulation.
-  blanket: { colors: [0x315b75, 0x843e50], clearance: 0.025, hem: 0.70, trim: 0.035, trimTone: 0.42,
-    sections: [[-0.72, 0.73, 1.26, 0.18], [-0.64, 0.68, 1.30, 0.22], [-0.3, 0.62, 1.27, 0.26],
-      [0.05, 0.6, 1.29, 0.26], [0.35, 0.66, 1.34, 0.24], [0.50, 0.72, 1.29, 0.21]] },
   trough: { w: 1.7, d: 0.5, h: 0.42 }, shelter: { w: 4.2, d: 2.6, h: 2.3,
     // Original #1335/#1336 (all *guess*): the shelter stands where the ground under its footprint (+ `pad` m round it) varies by at most `maxRelief` m (the old spot dropped 0.7 m, so one side hung in the air
     // over the slope), at least `edge` m inside the fence; the posts/sill reach down to the lowest ground there (`sink` m below it), the floor level is the highest ground.
@@ -3809,8 +3790,6 @@ export const DUCKS = Object.freeze({
   "maxStep": 0.1,
   "phaseSwim": 5,
   "phaseWalk": 15,
-  "bob": 0.015,
-  "waddle": 0.13,
   "social": {
     "seed": 1839,
     "femaleFraction": 0.5,
@@ -3882,160 +3861,26 @@ export const DUCKS = Object.freeze({
     "shoreStep": 0.25,
     "sink": 0.12,
     "waterMargin": 0.08
-  },
-  "model": {
-    "segments": [
-      8,
-      5
-    ],
-    "female": [
-      8548434,
-      6903870,
-      9205589,
-      9402710,
-      11895093,
-      5851702
-    ],
-    "speckle": [
-      0.64,
-      1.18
-    ],
-    "eyeStripe": 3747105,
-    "wingBlue": 3560824,
-    "blobs": [
-      [
-        [
-          0,
-          0.29,
-          0
-        ],
-        [
-          0.22,
-          0.21,
-          0.38
-        ],
-        9205601
-      ],
-      [
-        [
-          0,
-          0.37,
-          -0.12
-        ],
-        [
-          0.19,
-          0.1,
-          0.25
-        ],
-        6181187
-      ],
-      [
-        [
-          0,
-          0.47,
-          0.23
-        ],
-        [
-          0.115,
-          0.18,
-          0.12
-        ],
-        3493172
-      ],
-      [
-        [
-          0,
-          0.61,
-          0.28
-        ],
-        [
-          0.135,
-          0.13,
-          0.14
-        ],
-        2451270
-      ],
-      [
-        [
-          0,
-          0.58,
-          0.44
-        ],
-        [
-          0.1,
-          0.035,
-          0.12
-        ],
-        14855481
-      ],
-      [
-        [
-          0,
-          0.33,
-          -0.36
-        ],
-        [
-          0.1,
-          0.07,
-          0.17
-        ],
-        4143410
-      ]
-    ],
-    "paired": [
-      [
-        [
-          0.12,
-          0.65,
-          0.35
-        ],
-        [
-          0.023,
-          0.025,
-          0.025
-        ],
-        1446670
-      ],
-      [
-        [
-          0.12,
-          0.035,
-          0.04
-        ],
-        [
-          0.075,
-          0.03,
-          0.13
-        ],
-        14191652
-      ]
-    ]
   }
 });
 
 // Public #344 (original #2202, a5983bfa; sound, calls and feeding excluded): neutral mallard dusk/night shore rest. All values *guess*.
 // Hour ramps: settle from 18-20, wake from 05-07 (local clock; `settle` = night weight at which pairs head for the shore);
-// `arrive` m from the rest point counts as arrived; `mateOffset` m along the river between a pair's two rest points;
-// `poseEase` per s for the body weight; `crouch` m the body sinks and `tuck` rad it pitches while resting; `breath` m breathing amplitude.
+// `arrive` m from the rest point counts as arrived; `mateOffset` m along the river between a pair's two rest points.
 export const DUCK_LIFE = Object.freeze({
-  dusk: [18, 20], dawn: [5, 7], settle: .2, arrive: .28, mateOffset: .9, poseEase: 1.8, crouch: .025, tuck: .1, breath: .003,
+  dusk: [18, 20], dawn: [5, 7], settle: .2, arrive: .28, mateOffset: .9,
 });
 
 // Public #323 (original #2126, 1f71fe84): mallard swim strokes, dabbling, preening, shaking, short take-off and a faint V wake. All *guess* (look, not measured).
 // `every` s between idle-behaviour rolls per duck; `weights` relative odds (dabble only on water); `dur` [min, extra] s.
-// Pose angles in rad; pivot/lift in m in the model frame (origin at the feet, waterline about DUCKS.habitat.sink above it).
-// Take-off: player within `disturb` m and `height` m vertically, moving faster than `disturbSpeed` m/s toward the duck (above `maxSpeed` it is a teleport); `cooldown` s.
+// The movements themselves are Realism Foundry 3D's (src/duckfigure.js, #397). Take-off: `lift` m up; player within `disturb` m and `height` m vertically, moving faster than `disturbSpeed` m/s toward the duck (above `maxSpeed` it is a teleport); `cooldown` s.
 // Wake: Kelvin half-angle `angle`, `length` m behind the breast, ribbon `width` [apex, end] m, peak `alpha`, `segments` per arm,
 // `lift` m over the water, `ease` per s, bank mask refreshed every `maskEvery` s; strength follows the duck's real swim speed and is zero ashore/airborne/still.
 export const DUCK_MOTION = Object.freeze({
   every: [7, 14], weights: { dabble: .45, preen: .35, shake: .2 },
-  dur: { dabble: [2.6, 2.4], preen: [3, 3], shake: [.85, .2], takeoff: [2.1, .5] },
-  stroke: { surge: .018, neck: .07, head: -.05, roll: .025 },
-  dabble: { pitch: 1.35, pivot: [.2, .02], ease: .35, dips: 2, wag: .22, neck: .35 },
-  preen: { neckYaw: 1.75, neckPitch: -.35, headPitch: .85, nibble: .12, nibbleRate: 7, ease: .45 },
-  shake: { roll: .35, rate: 9, wings: .6, lift: .05, head: .5 },
-  takeoff: { lift: .75, rise: .55, pitch: -.35, wings: .45, disturb: 2.6, disturbSpeed: 2.2, maxSpeed: 15, cooldown: 25, height: 3 },
-  wake: { angle: .34, length: 2.4, apex: .28, width: [.03, .2], alpha: .42, segments: 6, lift: .012, ease: 2.5, ripple: 9, maskEvery: .2, color: 0xe4ece9 },
+  dur: { dabble: [3.6, 2.4], preen: [4, 3], shake: [2, .4], takeoff: [2.1, .5] },
+  takeoff: { lift: .75, disturb: 2.6, disturbSpeed: 2.2, maxSpeed: 15, cooldown: 25, height: 3 },
+  wake: { angle: .34, length: 2.4, apex: .17, width: [.02, .16], alpha: .42, segments: 6, lift: .012, ease: 2.5, ripple: 9, maskEvery: .2, color: 0xe4ece9 },
 });
 
 // Public #245: anonymous id-seeded exploration/animation guesses; no real-animal survey or personal profiles.
@@ -4145,7 +3990,9 @@ export const RIVER_FISH = {
   rise: { every: [16, 36], chance: 0.6, up: 1.1, down: 0.9, show: 0.35 },
   ring: { life: 3.2, r: [0.1, 1.5], second: 0.5, glow: 0.5, night: 0.15 },
   // clearDepth, deepTint and deepOpacity are visual guesses for the fade between surface and bed.
-  drawDist: 45, wag: [0.14, 7.5], murk: 0.5, opacity: 0.85, look: { flat: 0.45, wide: 1.9, shade: 0.55, deepTone: 0.6, clearDepth: 0.18, deepTint: 0.85, deepOpacity: 0.07 },
+  drawDist: 45, wag: [0.14, 7.5], murk: 0.5, opacity: 0.85, look: { flat: 0.45, wide: 1.9, shade: 0.32, deepTone: 0.6, clearDepth: 0.18, deepTint: 0.85, deepGrey: 0.7, deepOpacity: 0.07 },
+  // #397 (original #3556): Foundry's bend: radians per second, its strength drifting and at `at` m/s or faster (*guess* by eye)
+  bend: { rate: 5.5, amount: [0.3, 0.8], at: 0.5 },
 };
 
 // Public #326 (original #2130, ef43316d): loose schools, still moments in cover and quick surface takes (src/riverfishschool.js), a local
@@ -4170,21 +4017,9 @@ export const RIVER_FISH_SCHOOL = {
   settle: 5, minStone: 0.2,
 };
 
-// Public #237: selected original 578ecc09 motion/appearance; four anonymous local animals (visual guesses).
-// Public #271: neutral surface estimates from original #1920; existing movement settings follow.
-export const SQUIRREL_SURFACE = {
-  bellyBlend: [-.45,.25],
-  radial: { near: 16, far: 12 },
-  // z, centre y, half-width, half-height; continuous trunk and tapered face.
-  body: [[-.12,.07,.015,.028],[-.085,.075,.044,.049],[-.04,.085,.043,.048],[.025,.094,.036,.043],[.065,.105,.028,.035],[.085,.12,.019,.023]],
-  head: [[.058,.122,.012,.020],[.082,.128,.032,.031],[.105,.125,.032,.029],[.126,.12,.021,.017],[.142,.118,.011,.009],[.148,.12,.006,.005]],
-  eyes: { scale: [.0045,.005,.0035], at: [.024,.134,.116], glint: [.001,.001,.0008], glintAt: [.0265,.1365,.118] },
-  // Public #325 (original #2128 e5784ceb): a bushier plume (wider profile) with a fluffy outline: hair locks up to `fringe` x the radius
-  // out of its edge, `locks` waves along it (same vertices). All *guess*, as in the original.
-  tail: { rows: { near: 38, far: 18 }, radial: { near: 24, far: 12 }, profile: [[0,.013,.012],[.15,.027,.024],[.35,.048,.038],[.58,.058,.041],[.78,.056,.039],[.94,.03,.026],[1,.002,.002]],
-    flow: [[9,4,.65],[5,62,.35]], ridge: .065, frost: .06, tipStart: .72, tipEnd: .90,
-    fringe: .4, locks: 41 },
-};
+// Public #397 (original #3553): the squirrels' winter coat (src/squirrelmodel.js): in the months they are out round the snow, each one's own red
+// goes `share` of the way to Foundry's winter squirrel and the ears get longer tufts. Months and share are *guess*.
+export const SQUIRREL_COAT = { months: [11, 12, 1, 2, 3], share: 0.5, color: 0x89695a, tail: 0x844635 };
 
 // Public #325: squirrel life details (src/squirrellife.js), original #2128 e5784ceb values. All *guess*, after field-guide descriptions of
 // the red squirrel: it caches nuts mostly in autumn and digs caches up through winter into early spring (the snow months keep the
@@ -4195,9 +4030,8 @@ export const SQUIRREL_SURFACE = {
 // `tail` (rad per joint): S wave `amp` at `wave` Hz with `lag` rad of phase per joint, hop counter-swing, leap opening, sitting curl,
 // sideways sway and wind flutter, each joint within ± `max`.
 // Public-only: `ground` = the chance an arrival at a forage spot is a find (then bury or eat), and the `eat` / `bury` / `dig` pause
-// lengths (s, the original's SQUIRRELS.eat and cache.bury / cache.dig); `morph` = the reference angle (rad) of the tail/head morph
-// targets, the forearm swing (rad) of the paws-to-mouth morph (`tuck`: its share sitting up without food), the morsel's radius (m) and colour. Passive scenery: nothing is
-// dropped, stored or found.
+// lengths (s, the original's SQUIRRELS.eat and cache.bury / cache.dig); `morsel` = what it eats between its paws: radius (m),
+// colour and how far over and before the paws' midpoint (m). Passive scenery: nothing is dropped, stored or found.
 export const SQUIRREL_LIFE = {
   seasons: { autumn: [9, 10, 11], winter: [12, 1, 2, 3], spring: [4, 5], summer: [6, 7, 8] },
   life: {
@@ -4210,7 +4044,7 @@ export const SQUIRREL_LIFE = {
   eat: { fore: -1.6, paw: -0.6, head: 0.18, nibble: 6, turn: 0.4 },
   tail: { wave: 0.55, lag: 0.9, amp: 0.09, yawAmp: 0.06, hopAmp: 0.2, leapOpen: 0.32, sitCurl: 0.1, wind: 0.08, max: 0.5 },
   ground: { find: 0.5, eat: 2.2, bury: 2.4, dig: 2.2 },
-  morph: { ref: 0.25, swing: 1.5, tuck: 0.6, morsel: 0.009, morselColor: 0x7a5434 },
+  morsel: { r: 0.009, color: 0x7a5434, at: [0.012, 0.01] },
 };
 
 // Public #328 (original #2132, 8a89f610): the squirrels climbing the trees' real skeletons (src/squirrelclimb.js; treeform.js treeSkeleton).
@@ -4267,75 +4101,13 @@ export const CAT_SURFACE = {
  nose:{scale:[.0075,.005,.006],y:-.012,muzzleDepth:.67,offset:.004},ear:{width:.029,taper:.75,base:-.012,height:.052,back:-.012,rim:.005,recess:.008,position:[.045,.056,-.005],rotation:[-.12,0,-.18]},limbBulge:[1.04,1.08]
 };
 
-// Public #270: neutral visual assumptions selected from original a963287f; no rig/gameplay config.
-export const DUCK_SURFACE = {
-  radial: 16, smallRadial: 8, eyeSegments: [6,4],
-  body: [[-.39,.30,.025,.035],[-.345,.295,.073,.08],[-.30,.29,.12,.12],[-.23,.29,.17,.16],[-.16,.29,.195,.18],[-.07,.29,.21,.195],[.02,.29,.215,.20],[.10,.30,.20,.195],[.18,.31,.18,.18],[.235,.335,.15,.155],[.29,.36,.11,.12],[.32,.40,.055,.065]],
-  neck: [[.27,.18,.10,.09],[.40,.22,.098,.10],[.465,.25,.081,.086],[.48,.255,.08,.087],[.495,.26,.079,.088],[.55,.27,.081,.093],[.615,.275,.065,.065]],
-  head: [[.17,.625,.03,.035],[.20,.64,.064,.075],[.24,.646,.084,.087],[.29,.635,.095,.088],[.35,.607,.08,.065],[.405,.585,.055,.035]],
-  bill: [[.355,.582,.05,.023],[.42,.58,.087,.026],[.51,.58,.077,.018],[.5541267991,.5800000131,.05,.0108155906]],
-  tail: [[-.52,.35,.045,.007],[-.45,.35,.095,.02],[-.32,.34,.105,.04]],
-  wing: [[-.37,.34,.125,.008,.012],[-.25,.35,.17,.038,.045],[-.18,.355,.185,.037,.065],[-.08,.36,.19,.035,.085],[.08,.37,.17,.025,.078],[.16,.36,.145,.006,.025]],
-  eye: { at: [.095,.65,.33], scale: [.005,.009,.009] },
-  leg: { x: .12, at: [.085,.025], scale: [.014,.07,.015] },
-  foot: { x: .12, y: .018, thickness: .012, outline: [[-.025,-.04],[-.065,.07],[-.07,.14],[-.025,.125],[0,.16],[.025,.125],[.07,.14],[.065,.07],[.025,-.04]] },
-  colors: { breast: 0x684337, flank: 0xa39b89, back: 0x665b48, female: 0x8b7655, dark: 0x493d2d, green: 0x245b3a, black: 0x1b1b13, collar: 0xe7dfcc, bill: 0xd5a33b, foot: 0xc98b35 },
-  plumage: { rows: 24, columns: 36, contrast: .4, rowOffset: .5, maleContrast: .35, breastZ: .17, backY: .4, stripeZ: .22, stripeY: [.625,.657], collar: [.465,.48], speculumZ: [-.25,-.10], speculumY: [.34,.40] },
-};
-
-// Public #274: neutral anatomical/appearance assumptions selected from original 8743e7d07e6a2e6b743710f27bd06d6027bd287d.
-// No held, collection, export, service or interaction configuration.
-export const FISH_ANATOMY = {
-  pupil: 0x0c0c0c, gill: 0.62, mouth: 0x2a2018, // the pupil; the gill line darkens the side by this factor; the mouth (nose tip)
-  species: {
-    mört: { depth: 0.27, width: 0.12, peak: 0.6, ped: 0.3, top: 0.55, head: 0.23, nose: [2, 2], tail: 0.17, fork: 0.55, spread: 0.11,
-      dorsal: [0.5, 0.64, 0.13, 0.04], anal: [0.22, 0.34, 0.08, 0.03], pec: [0.74, 0.08], pelvic: [0.5, 0.07], eye: [0.9, 0.032],
-      back: 0x34463f, side: 0xc4c9c3, belly: 0xf0efe8, fins: { dorsal: 0x7a5a4c, tail: 0x8c5a48, paired: 0xc8462a, lower: 0xc8462a }, iris: 0xd0261a },
-    abborre: { depth: 0.28, width: 0.13, peak: 0.6, ped: 0.28, top: 0.6, head: 0.27, nose: [1.6, 2], tail: 0.16, fork: 0.3, spread: 0.1,
-      dorsal: [0.6, 0.86, 0.12, 0.05], spiny: 6, dorsal2: [0.3, 0.52, 0.09, 0.04], anal: [0.22, 0.34, 0.08, 0.03], pec: [0.7, 0.08], pelvic: [0.68, 0.08], eye: [0.88, 0.036],
-      back: 0x2e3a18, side: 0x98a03c, belly: 0xe6dfbc, fins: { dorsal: 0x4c4c34, tail: 0xb4602c, paired: 0xdc4c1c, lower: 0xdc4c1c }, iris: 0xd8a01c,
-      bars: [6, 0.14, 0.78, 0x1c220e] },
-    braxen: { depth: 0.36, width: 0.09, peak: 0.6, ped: 0.22, top: 0.6, head: 0.2, nose: [1.6, 1.6], tail: 0.17, fork: 0.65, spread: 0.13,
-      dorsal: [0.56, 0.66, 0.15, 0.03], anal: [0.08, 0.46, 0.09, 0.04], pec: [0.76, 0.08], pelvic: [0.56, 0.07], eye: [0.9, 0.03],
-      back: 0x3a3524, side: 0xa48646, belly: 0xd8c69c, fins: { dorsal: 0x3e3a30, tail: 0x3e3a30, paired: 0x5a4c3a, lower: 0x4a4436 }, iris: 0xc8b88c },
-    gädda: { depth: 0.14, width: 0.11, peak: 0.45, ped: 0.45, top: 0.5, head: 0.3, nose: [1.1, 3.5], tail: 0.14, fork: 0.35, spread: 0.08,
-      dorsal: [0.06, 0.22, 0.08, 0.05], anal: [0.05, 0.2, 0.07, 0.04], pec: [0.68, 0.06], pelvic: [0.44, 0.05], eye: [0.84, 0.024],
-      back: 0x27321a, side: 0x667438, belly: 0xe2dbbf, fins: { dorsal: 0x7c6236, tail: 0x7c6236, paired: 0x9a7038, lower: 0x8a6634 }, iris: 0xd8b02c },
-    öring: { depth: 0.22, width: 0.12, peak: 0.55, ped: 0.34, top: 0.52, head: 0.24, nose: [1.7, 2], tail: 0.15, fork: 0.15, spread: 0.1,
-      dorsal: [0.46, 0.62, 0.11, 0.04], adipose: [0.12, 0.18, 0.035, 0.01], anal: [0.18, 0.3, 0.07, 0.03], pec: [0.72, 0.07], pelvic: [0.46, 0.06], eye: [0.88, 0.03],
-      back: 0x44463a, side: 0xb4a98a, belly: 0xefe9da, fins: { dorsal: 0x6c6250, tail: 0x6c6250, paired: 0x9a8a6a, lower: 0x9a8a6a }, iris: 0xccbc80 },
-    ål: { depth: 0.065, width: 0.06, peak: 0.62, ped: 0.3, top: 0.5, head: 0.13, nose: [1.8, 2.2], tail: 0.04, fork: -0.6, spread: 0.035,
-      long: [0.62, 0.42, 0.035], pec: [0.85, 0.03], eye: [0.955, 0.012],
-      back: 0x2b2d1e, side: 0x5a5634, belly: 0xd6c682, fins: { dorsal: 0x5c5836, tail: 0x5c5836, paired: 0x6c6640, lower: 0x6a6440 }, iris: 0xd0c49a },
-  },
-};
-
-export const RIVER_FISH_SURFACE = {
-  density: { rings: 14, around: 10, finSegments: 3, eyeSegments: 6 },
-  fin: { rows: 3, camber: .0025, root: .9, sweep: .32, shade: .82, ray: .12, spineNotch: .72, colorRoot: .55 },
-  tailSegments: 6,
-  paired: { spread: .3, drop: .45, backStart: .2, backRange: .8, segments: 4 },
-  pattern: { bars: .65, spotOffset: .35, spotPhase: 17.3 },
-  eel: { peduncle: .1, tailSpread: .25 },
-  eye: { lift: .0018, pupil: .52, angle: .4, scale: .72 },
-  gill: { width: .035, shade: .78 },
-  mouth: { from: .94, band: .15, shade: .48 },
-  flex: { amplitude: .14, eel: .75, waves: 7, frequency: 5.5 },
-  // Retained #1765 pigment/attachment values, now shared by both densities.
-  skin: { backStart: .2, backEnd: .85, bellyStart: .2, bellyEnd: .75 },
-  peduncleWidth: .75, pairedAngles: [-.4,-1.35], spotLift: .0015, longFinRoot: .004,
-  normalStep: [.005,.02], // numerical surface-frame differences, not anatomy dimensions
-  // u, relative half-width / height, centre-y as a share of body depth.
-  // The small closed mouth cap keeps the +.5 nose plane; pike has a broad flat beak.
-  heads: {
-    mört: [[.76,.9165,.9165,0],[.9,.62,.58,0],[.97,.3,.26,0],[1,.12,.1,0]],
-    abborre: [[.76,.9165,.8487,0],[.9,.59,.51,0],[.97,.26,.22,0],[1,.1,.08,0]],
-    braxen: [[.76,.8487,.8487,0],[.9,.48,.44,-.015],[.97,.23,.19,-.02],[1,.09,.08,-.02]],
-    gädda: [[.72,.9756,.5738,0],[.86,.82,.3,-.01],[.96,.6,.17,-.015],[1,.45,.12,-.015]],
-    öring: [[.76,.8844,.8285,0],[.9,.6,.53,0],[.97,.3,.25,0],[1,.14,.11,0]],
-    ål: [[.87,.794,.7023,0],[.94,.75,.65,0],[.98,.55,.46,0],[1,.38,.3,0]],
-  },
-};
+// Public #397 (original #3554): Realism Foundry 3D's mallards. `size`: 1 is a 53 cm drake, and real ones are 50-65 cm. `bill`: where the two
+// bills meet before the breast (m, over the bird's own place, half of it in the water), measured on the model by tools/duckfiguretest.mjs.
+// `ahead` m outside DUCKS.draw the model is made, `buildMs` of a frame at a time. `stroke`: paddling, still and swimming (rad/s);
+// `ease`: how fast a pose takes over, `settle`/`wake`: the night's rest (1/s). Guesses, all but the bill.
+export const DUCK_MODEL = Object.freeze({
+  size: 1.2, bill: { z: .2976, y: .3675, halfY: .0108 }, ahead: 40, buildMs: 3, stroke: [3.4, 7.6], ease: 16, settle: 1.8, wake: 4,
+});
 
 // Public #283 (original #1957, source 27c217ba): the look of the architectural edge lines (src/architectureedges.js,
 // src/architectural-edges.js). They multiply what is drawn, reading as shadow joints instead of drawn lines: close up a joint

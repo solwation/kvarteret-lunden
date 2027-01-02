@@ -3327,3 +3327,15 @@ source 130681301 krävs. Nära/normal/båda ändar/snö, oförminskade egna bild
 oförändrade gångstödsprov, noll externa anrop/Storagecalls och orörda
 originalsentinels. +56064 attributbyte/+584 trianglar, inga fler draws/texturer.
 [Urval, källhashar, bilder och begränsningar](verification/300/README.md).
+
+## Djuren från Realism Foundry 3D, #397
+
+`node --test tools/duckfiguretest.mjs tools/duckambienttest.mjs tools/ducklifetest.mjs tools/duckmotiontest.mjs tools/squirrellifetest.mjs tools/ponymotiontest.mjs tools/ponybreath340test.mjs`
+och `node tools/riverfish-check.mjs` provar beteendet på de verkliga figurerna. `tools/paddock-check.mjs` går igenom hagen i den riktiga appen.
+`tools/animals397browser.cjs BASE OUT NAMN [phone|desktop] [vy]` tar en bild av varje djur och mäter trianglar och ritanrop.
+
+Proven av de gamla modellerna är borttagna tillsammans med modellerna. Avsnitten ovan för #103, #269, #270, #271, #274, #323, #324, #325, #340 och #344
+beskriver därför skript som bara finns i historiken (`ponyblanket*`, `pony-surface-*`, `ponymotion324browser`, `ponybreath340browser`, `duckappearance*`,
+`duckcost270`, `ducksurface270`, `duckambient-check`, `duckmotion323browser`, `ducklife344browser`, `squirrelsurface271-*`, `squirrel325browser`,
+`riverfish274*`, `riverfishappearance*`, `riverfish-shape-check`).
+[Bilder och mätvärden](verification/397/README.md).

@@ -1,5 +1,5 @@
 // #324 (port of original #2127 09d773af): node --test tools/ponymotiontest.mjs — the ponies' secondary motion (src/ponymotion.js;
-// the function tests are the original's) and the public consumer: the real Paddock's instanced ponies, rug, shader and graze steps.
+// the function tests are the original's) and the public consumer: the real Paddock's ponies on their joints, rugs, coat shader and graze steps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -10,6 +10,7 @@ globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}
 const { Paddock } = await import('../src/paddock.js');
 const { siteWind } = await import('../src/sitewind.js');
 const { insideFence, centre } = await import('../src/paddockgeo.js');
+const { applySeason } = await import('../src/seasons.js');
 
 const run = (secs, o, seed = 7, dt = 1 / 30) => { const m = newPonyMotion(seed), tr = []; for (let t = 0; t < secs; t += dt) { stepPonyMotion(m, dt, typeof o === 'function' ? o(t) : o); tr.push(JSON.parse(JSON.stringify({ ...m, rnd: 0 }))); } return { m, tr }; };
 const still = { x: 0, z: 0, power: 0 };
@@ -89,7 +90,7 @@ test('grazing drift: a slow step every few seconds only while grazing', () => {
   for (let t = 0; t < 60; t += 0.1) assert.equal(grazeDrift(m, 0.1, false), null);
 });
 
-// --- the public consumer (src/paddock.js): one instanced mesh, the rug sharing its matrices, the pony shader ---
+// --- the public consumer (src/paddock.js): two figures on their own joints, the rug on the same ones, the coat shader ---
 const paddock = () => {
   const camera = new THREE.PerspectiveCamera(), p = new Paddock({ scene: new THREE.Scene(), camera, ground: () => 0, trees: [] });
   camera.position.set(centre.x, 30, centre.z + centre.r + 60); // in view distance, beyond `curious`: no walking to the visitor
@@ -97,25 +98,32 @@ const paddock = () => {
 };
 const pin = (q, st) => { q.state = st; q.left = 1e9; q.target = q.goal = null; q.spot = null; q.neck = st === 'graze' ? 1.5 : 0.1; };
 
-test('the real paddock: roll in the shared instance matrix (rug follows), tail/ear/mane channels bounded and wind-driven', () => {
-  const { p } = paddock(), [a, b] = p.ponies;
+test('the real paddock: the body rolls with its rug, tail, ears and mane move bounded with the wind, and nothing piles up', () => {
+  const { p } = paddock(), [a, b] = p.ponies, [f] = p.figures;
   pin(a, 'idle'); pin(b, 'idle'); a.motion.driftT = b.motion.driftT = 1e9;
   siteWind.power = 0.8; siteWind.dir.set(1, 0); siteWind.time = 0;
-  const rolls = [], tails = [], manes = [], ears = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  for (let f = 0; f < 900; f++) {
+  const rest = new Map([...f.clean.keys()].map((o) => [o, o.quaternion.clone()])), rolls = [], manes = [], turns = [];
+  for (let k = 0; k < 900; k++) {
     siteWind.time += 1 / 30; p.update(1 / 30);
-    p.mesh.getMatrixAt(0, m4); m4.decompose(new THREE.Vector3(), q, new THREE.Vector3()); e.setFromQuaternion(q, 'YXZ'); rolls.push(e.z);
-    tails.push(p.anim.array[3]); manes.push(Math.hypot(p.anim2.array[2], p.anim2.array[3])); ears.push(p.anim2.array[0]);
+    rolls.push(f.object.rotation.z); const u = f.uniforms.uPonyMane.value; manes.push(Math.hypot(u.x, u.y));
+    turns.push(Math.max(...[...rest].map(([o, q]) => o.quaternion.angleTo(q))));
   }
-  assert.equal(p.blankets.instanceMatrix, p.mesh.instanceMatrix, 'the rug shares the rolled matrices');
+  let on = f.rug; while (on && on !== f.object) on = on.parent; assert.ok(on, 'the rug is on the same pony');
   assert.ok(Math.max(...rolls.map(Math.abs)) > 0.5 * M.shift.roll && Math.max(...rolls.map(Math.abs)) <= M.shift.roll + 1e-6, 'a small weight-shift roll');
-  assert.ok(Math.max(...manes) > 0.005 && Math.max(...manes) <= M.mane.max + M.mane.ripple + 1e-6, 'the mane follows the wind, bounded');
-  assert.ok(tails.every((t) => Math.abs(t) <= 0.35 + M.tail.max + 1e-6) && Math.max(...tails.map(Math.abs)) > 0.1);
-  assert.ok(ears.every((x) => x >= 0 && x <= 0.6 + M.ears.back + 1e-6));
-  assert.ok([...p.anim.array, ...p.anim2.array].every(Number.isFinite));
+  assert.ok(Math.max(...manes) > 0.005 && Math.max(...manes) <= M.mane.max + 1e-6, 'the mane follows the wind, bounded');
+  assert.ok(turns.every((t) => Number.isFinite(t) && t < 1.6) && Math.max(...turns) > 0.1, `joints stay near their rest (${Math.max(...turns)})`);
   siteWind.power = 0;
-  for (let f = 0; f < 60; f++) p.update(1 / 30);
-  assert.ok(Math.abs(p.anim2.array[2]) < 1e-9 && Math.abs(p.anim2.array[3]) < 1e-9, 'calm: the mane rests');
+  for (let k = 0; k < 60; k++) p.update(1 / 30);
+  assert.ok(manes.at(-1) > 0 && Math.hypot(f.uniforms.uPonyMane.value.x, f.uniforms.uPonyMane.value.y) < 1e-9, 'calm: the mane rests');
+});
+
+test('#397: every pony has its own coat and rug, and its full body only near the eye', () => {
+  const { p, camera } = paddock(), [a] = p.ponies, [f, g] = p.figures;
+  assert.equal(p.mesh.children.length, 2); assert.notDeepEqual(f.skinnedMesh.geometry.attributes.color.array, g.skinnedMesh.geometry.attributes.color.array);
+  p.update(0); assert.equal(f.skinnedMesh.geometry, f.figure.light);
+  camera.position.set(a.x + 4, a.y + 1.6, a.z); p.update(0); assert.equal(f.skinnedMesh.geometry, f.figure.full);
+  const tris = (m) => m.index.count / 3; assert.ok(tris(f.figure.full) < 10500 && tris(f.figure.light) < 3500, `${tris(f.figure.full)} ${tris(f.figure.light)}`);
+  applySeason(1); assert.ok(f.rug.visible && g.rug.visible); applySeason(7); assert.ok(!f.rug.visible && !g.rug.visible);
 });
 
 test('the real paddock: a grazing pony on a cropped bite takes slow steps, head down, inside the fence', () => {
@@ -129,9 +137,9 @@ test('the real paddock: a grazing pony on a cropped bite takes slow steps, head 
   assert.equal(g.state, 'graze'); assert.ok(g.neck > 1.1, 'head stays down'); assert.ok(maxAmp < 0.5, 'a slow step swings the legs less than a walk');
 });
 
-test('the pony shader moves only the accent hair of neck and head by aAnim2.zw, in the one existing program', () => {
-  const { p } = paddock(), mat = p.mesh.material, sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: '' };
+test('the coat shader moves the mane and the skin before the joints, in one program for both ponies', () => {
+  const { p } = paddock(), [f, g] = p.figures, mat = f.skinnedMesh.material, sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: '' };
   mat.onBeforeCompile(sh);
-  assert.match(sh.vertexShader, /isPos && p < 2\.5 && color\.r < 0\.25\) \{[^}]*v\.xz \+= aAnim2\.zw \* hw/);
-  assert.equal(p.mesh.count, 2); assert.equal(mat.customProgramCacheKey(), new THREE.MeshStandardMaterial().customProgramCacheKey.call(mat));
+  const at = sh.vertexShader.indexOf('uPonyMane.xy'); assert.ok(at > 0 && at < sh.vertexShader.indexOf('#include <skinning_vertex>'));
+  assert.equal(mat.customProgramCacheKey(), g.skinnedMesh.material.customProgramCacheKey()); assert.notEqual(mat, g.skinnedMesh.material);
 });

@@ -6,10 +6,9 @@ import { SQUIRREL_LIFE as L } from './config.js';
 //   - `squirrelSeason` / `seasonLife`: what the month means on the ground (more bury pauses in autumn, dig pauses in winter/early
 //     spring) and how often a squirrel on the ground stops to sit up and scan. Passive scenery: nothing is left or found.
 //   - `tailWave`: per-joint pitch/yaw offsets for the seven tail joints: an S-shaped travelling wave, a counter-swing that balances
-//     each hop and a leap, a tighter curl when sitting up and a little wind flutter (siteWind). Bounded. The public model has no
-//     bones: squirrelmodel.js turns the offsets into tail morph targets.
+//     each hop and a leap, a tighter curl when sitting up and a little wind flutter (siteWind). Bounded.
 //   - `scanHead`: the jerky head of a scanning squirrel: still holds with a near-instant snap between them.
-//   - `eatPaws`: forearms folded to the mouth while it nibbles (the public uses fore and head; `spin` is not drawn).
+//   - `eatPaws`: forearms folded to the mouth while it nibbles (`spin` is not drawn).
 
 const hash = (a, b = 0) => { let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x27d4eb2f, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 const clamp = (v, m) => Math.max(-m, Math.min(m, v));

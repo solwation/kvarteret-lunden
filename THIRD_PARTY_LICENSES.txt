@@ -65,7 +65,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Realism Foundry 3D v0.22.5, timber.js
+Realism Foundry 3D v0.40.1, timber.js, duck.js, squirrel.js, fish.js, pony.js
+and the modules they import (src/realism-foundry-3d/foundry.lock.json)
 https://github.com/solwation/realism-foundry-3d
 MIT License
 

@@ -2,10 +2,10 @@
 // node --test tools/ducklifetest.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { duckNight, duckSleepPose, DUCK_LIFE as L } from '../src/ducklife.js';
+import { duckNight } from '../src/ducklife.js';
 import { DuckFlock } from '../src/duckbrain.js';
 import { duckHabitat } from '../src/duckhabitat.js';
-import { DuckActivity, duckPose } from '../src/duckmotion.js';
+import { DuckActivity } from '../src/duckmotion.js';
 import { groundBelowDeckY } from '../src/surroundings.js';
 const habitat = () => duckHabitat(groundBelowDeckY);
 test('smooth dusk, night and dawn on the local hour', () => {
@@ -34,7 +34,6 @@ test('dusk keeps day movement until the settle threshold; hidden pairs freeze; f
   const frozen = f.brains.map(b => [b.x, b.z, b.seed]); for (let i = 0; i < 10; i++) f.update(.1, () => false, 1);
   assert.deepEqual(f.brains.map(b => [b.x, b.z, b.seed]), frozen);
 });
-test('resting pose crouches and tucks without a new mesh; roosting blocks activities', () => {
-  const p = duckSleepPose(duckPose({}, null), 1, 0); assert(p.ty < 0); assert.equal(p.pitch, L.tuck); assert.equal(p.flap, false);
+test('roosting blocks activities', () => {
   const a = new DuckActivity(3), b = { roosting: true, swimming: false }; a.next = 0; a.update(.1, b); assert.equal(a.kind, null);
 });

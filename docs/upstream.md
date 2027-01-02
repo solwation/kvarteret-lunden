@@ -4986,3 +4986,24 @@ Källrevision [`e4a5fa57d930324c6bfbd4bf364b90bd053dcc99`](https://github.com/so
 Källrevision [`002724608`](https://github.com/solwation/lunden-3d-apartment/commit/002724608), [original #3560](https://github.com/solwation/lunden-3d-apartment/issues/3560).
 Överfört: de lägre nivåerna och de bredare filtren i `WIND_SOUND` samt provet att inget filter kan vina. Den publika ljudgrafen,
 byarna och väggdämpningen är oförändrade.
+
+## Änder, ekorrar, fiskar och ponnyer från Realism Foundry 3D, #397
+
+Källor i originalet: änder [`b3b9a9a17`](https://github.com/solwation/lunden-3d-apartment/commit/b3b9a9a17) och
+[`def1afc67`](https://github.com/solwation/lunden-3d-apartment/commit/def1afc67) ([#3554](https://github.com/solwation/lunden-3d-apartment/issues/3554)),
+ekorrar [`a0c3fe5d5`](https://github.com/solwation/lunden-3d-apartment/commit/a0c3fe5d5) ([#3553](https://github.com/solwation/lunden-3d-apartment/issues/3553)),
+fiskar [`b34d9753d`](https://github.com/solwation/lunden-3d-apartment/commit/b34d9753d) ([#3556](https://github.com/solwation/lunden-3d-apartment/issues/3556)),
+ponnyer [`b7016a9ae`](https://github.com/solwation/lunden-3d-apartment/commit/b7016a9ae) ([#3558](https://github.com/solwation/lunden-3d-apartment/issues/3558)).
+Modellerna är Foundry v0.40.1, `8a2ab8d7049b875eac4cbdc79bf25e74c9345533`: modulerna `duck`, `squirrel`, `fish` och `pony` med deras beroenden
+i `src/realism-foundry-3d/`.
+
+Överfört: `src/duckfigure.js`, `src/squirrelmodel.js`, `src/riverfishmodel.js` och `src/ponymodel.js`, som väljer utseende och mått och översätter de
+publika djurens beteende till Foundrys leder och rörelser. Platser, tider, vind, viktskifte, vinterandedräkt, regn- och vinterskydd är de publika som förut.
+Ponnyernas nos för andedräkten är nu huvudledens egen.
+
+Borttaget här: de gamla modellerna och deras ytor (`duckmodel.js`, `riverfishsurface.js`, `ponyblanket.js`, `DUCK_SURFACE`, `SQUIRREL_SURFACE`,
+`RIVER_FISH_SURFACE`, `FISH_ANATOMY`, `PONY_SURFACE`, `PADDOCK.blanket`) och de prov och webbläsarskript som bara mätte dem.
+
+Inte överfört: matning, klapp, hjärtan, poäng, fiske och samling, ponnyernas namn och ljud samt delat läge mellan besökare.
+Måsar, kråkfåglar och småfåglar (original #3555) finns inte i den publika versionen och är inte aktuella.
+[Bilder och mätvärden](verification/397/README.md).

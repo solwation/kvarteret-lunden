@@ -1,6 +1,6 @@
 // Public #325 (original #2128 e5784ceb): node --test tools/squirrellifetest.mjs
 // The original's pure tests for src/squirrellife.js (seasons, tail, scan head, eating paws) plus the public consumers: the ambient brain's
-// seasonal ground pauses, the merged mesh's life morph targets and the real Squirrels host. No browser.
+// seasonal ground pauses, the joints and the real Squirrels host. No browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { SQUIRRELS as C, SQUIRREL_LIFE as L, SEASON } from '../src/config.js';
 import { SquirrelBrain } from '../src/squirrelbrain.js';
 import { squirrelSeason, seasonLife, tailWave, scanHead, eatPaws, TAIL_JOINTS } from '../src/squirrellife.js';
-import { squirrelGeometry, LIFE_MORPHS as LM, tailInfluences, tailPoints } from '../src/squirrelmodel.js';
+import { squirrelFigure, squirrelGeometry } from '../src/squirrelmodel.js';
 import { Squirrels } from '../src/squirrels.js';
 
 const rng = (seed) => () => ((seed = seed * 16807 % 2147483647) / 2147483647);
@@ -105,59 +105,38 @@ test('#2128: the scanning head holds still and snaps (jerky), within bounds; eat
   for (let t = 0; t < 5; t += 0.01) { const e = eatPaws(t, 3); for (const v of Object.values(e)) assert.ok(Number.isFinite(v) && Math.abs(v) < 2.5); }
 });
 
-test('#325: one merged mesh keeps its draw, gains relative life morphs; the tail morphs move only the tail and follow the bent centre line', () => {
+test('#397: Foundry\'s squirrel has every joint the life details turn, stands on the ground near and far, and keeps its colours', () => {
+  const { bones, root } = squirrelFigure(C.animals[0]); root.updateMatrixWorld(true);
+  for (const n of ['Head', 'Forearm_L', 'Forearm_R', 'Paw_L', 'Paw_R', 'Tail_0', 'Tail_1', 'Tail_2', 'Tail_3', 'Tail_4', 'Tail_5', 'Tail_Tip']) assert.ok(bones['Joint_' + n]?.isBone, n);
+  // +x curls the tail forward over the back: the tip goes forward (+z)
+  const tip = () => { root.updateMatrixWorld(true); return bones.Joint_Tail_Tip.getWorldPosition(new THREE.Vector3()).z; }, before = tip();
+  bones.Joint_Tail_2.rotateX(0.25); assert.ok(tip() > before, 'curls forward');
   for (const far of [false, true]) {
-    const g = squirrelGeometry(C.animals[1], far), n = g.attributes.position.count, P = g.morphAttributes.position;
-    assert.equal(P.length, LM.count); assert.equal(g.morphAttributes.normal.length, LM.count); assert.equal(g.morphTargetsRelative, true);
-    for (const a of P) { assert.equal(a.count, n); assert.ok(a.array.every(Number.isFinite)); }
-    const moved = (a) => { let first = n, last = -1; for (let i = 0; i < n; i++) if (Math.abs(a.getX(i)) + Math.abs(a.getY(i)) + Math.abs(a.getZ(i)) > 1e-7) { first = Math.min(first, i); last = i; } return [first, last]; };
-    const tail = moved(P[LM.tail]); assert.ok(tail[0] > n / 3 && tail[1] === n - 1, 'joint 0 moves only the tail (the last part)');
-    for (let j = 0; j < TAIL_JOINTS - 1; j++) assert.ok(moved(P[LM.tail + j])[0] >= tail[0]);
-    // +pitch curls the tail forward over the back: the tip goes forward (+z) for every joint
-    const tip = tailPoints(false), m = moved(P[LM.headPitch]), p = moved(P[LM.paws]), q = moved(P[LM.morsel]);
-    for (let j = 0; j < TAIL_JOINTS - 1; j++) { const b = tailPoints(false, Array.from({ length: TAIL_JOINTS }, (_, i) => (i === j ? { x: L.morph.ref } : null))); assert.ok(b[6].z > tip[6].z, `joint ${j} curls forward`); }
-    assert.ok(m[1] < tail[0] && m[0] >= 0, 'head pitch leaves the tail');
-    // #271's ground support: every full morph still stands on the same lowest point as the rest pose
-    const pos = g.attributes.position, base = Math.min(...Array.from({ length: n }, (_, i) => pos.getY(i)));
-    for (const d of P) assert.ok(Math.abs(Math.min(...Array.from({ length: n }, (_, i) => pos.getY(i) + d.getY(i))) - base) < 1e-8, 'feet stay on the ground'); assert.ok(p[1] < tail[0] && q[1] < tail[0] && q[1] - q[0] < 80, 'paws/morsel leave the tail; the morsel is one small blob');
+    const looks = C.animals.map((a) => squirrelGeometry(a, far)), lowest = looks.map((g) => { g.computeBoundingBox(); return g.boundingBox.min.y; });
+    assert.ok(lowest.every((y) => Math.abs(y) < 0.01), `feet at ${lowest}`); assert.equal(looks[0], looks[3], 'the same look is shared'); assert.equal(new Set(looks).size, 3);
+    assert.ok(looks[0].index.count / 3 < (far ? 3000 : 12000), `${looks[0].index.count / 3} triangles`);
   }
-  // the morsel: zero size at rest, a small blob between the raised paws in the eating pose
-  const g = squirrelGeometry(C.animals[0]), pos = g.attributes.position, d = g.morphAttributes.position[LM.paws];
-  let grown = 0; for (let i = 0; i < pos.count; i++) if (Math.abs(d.getY(i)) > 0.05) grown++;
-  assert.ok(grown > 20, 'the forearms swing up');
+  assert.notEqual(squirrelGeometry(C.animals[0], false, true), squirrelGeometry(C.animals[0]), 'a winter coat of its own');
 });
 
-test('#325: tailWave maps onto the morph influences: pitch exactly per joint, yaw by a least-squares sway/ramp fit', () => {
-  const inf = new Array(LM.count).fill(0), out = [];
-  for (let t = 0; t < 10; t += 0.13) {
-    tailWave(out, { t, phase: 0.7, run: (t % 2) / 2, hop: t * 28, leap: t % 3 < 1 ? (t % 1) : null, rise: 0, wind: 0.5 });
-    tailInfluences(inf, out);
-    for (let j = 0; j < TAIL_JOINTS - 1; j++) assert.ok(Math.abs(inf[LM.tail + j] * L.morph.ref - out[j].x) < 1e-12);
-    const a = inf[LM.yaw] * L.morph.ref, b = inf[LM.yawRamp] * L.morph.ref; let err = 0, mag = 0;
-    for (let j = 0; j < TAIL_JOINTS - 1; j++) { err += (a + b * j / (TAIL_JOINTS - 1) - out[j].y) ** 2; mag += out[j].y ** 2; }
-    assert.ok(err <= mag + 1e-12 && inf.every(Number.isFinite), 'the fit is never worse than no yaw');
-    for (const v of inf) assert.ok(Math.abs(v) <= L.tail.max / L.morph.ref * 2 + 1e-9, 'bounded influences');
-  }
-  const ramp = Array.from({ length: TAIL_JOINTS }, (_, j) => ({ x: 0, y: 0.04 + 0.05 * j / (TAIL_JOINTS - 1) }));
-  tailInfluences(inf, ramp); assert.ok(Math.abs(inf[LM.yaw] * L.morph.ref - 0.04) < 1e-12 && Math.abs(inf[LM.yawRamp] * L.morph.ref - 0.05) < 1e-12, 'an even sway plus ramp is exact');
-});
-
-test('#325: the real Squirrels host: influences per state, sitting up, the month tilts the brain, still passive', () => {
+test('#325: the real Squirrels host: the joints per state, sitting up, the month tilts the brain, still passive', () => {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), feet = [{ x: -150, z: 215, y: 0 }], crowns = [{ x: -150, z: 215, y: 5, r: 2 }];
   const s = new Squirrels({ scene, camera, feet, crowns, southFeet: [], ground: () => 0, rnd: rng(4) }); s.winter = false; s.month = 10;
   const a = s.animals[0], b = a.brain; assert.equal(b.life(), seasonLife(10));
   camera.position.set(-150, 1.6, 226); // (within drawDist, beyond its shy distance)
   const drawsBefore = scene.children.length;
   Object.assign(b, { x: -150, z: 216, y: 0 }); b.goal = { x: -149, z: 217 }; b.left = 99;
-  const run = (st, n = 30) => { b.set(st, 99); if (st === 'eat') b.rise = 1; for (let i = 0; i < n; i++) s.update(1 / 30); return [...a.body.morphTargetInfluences]; };
-  const eat = run('eat'); assert.ok(eat[LM.paws] > 0.9 && eat[LM.paws] < 1.1, 'forearms at the mouth'); assert.ok(eat[LM.headPitch] > 0, 'head nods');
+  const run = (st, n = 30) => { b.set(st, 99); if (st === 'eat') b.rise = 1; for (let i = 0; i < n; i++) s.update(1 / 30); };
+  const paw = () => { a.group.updateMatrixWorld(true); return a.bones.Joint_Paw_L.getWorldPosition(new THREE.Vector3()); }, head = () => a.bones.Joint_Head.getWorldPosition(new THREE.Vector3());
+  run('eat'); const up = paw(); assert.ok(up.distanceTo(head()) < 0.14 * a.spec.scale, `paws at the mouth (${up.distanceTo(head())})`);
   assert.ok(Math.abs(a.group.rotation.x + 1.05) < 1e-9, 'sat right up on the haunches');
-  assert.equal(eat[LM.morsel], 1, 'a morsel in the paws');
-  const scan = run('scan', 60); assert.ok(b.rise > 0.99); assert.ok(Math.abs(scan[LM.paws] - L.morph.tuck) < 1e-9 && scan[LM.morsel] === 0, 'paws held to the chest, nothing in them');
-  let looked = false; for (let i = 0; i < 90; i++) { s.update(1 / 30); const f = a.body.morphTargetInfluences; if (f[1] > 0.05 || f[2] > 0.05) looked = true; assert.ok(f[1] <= 1 && f[2] <= 1); }
-  assert.ok(looked, 'the head snaps round');
-  const dig = run('dig', 5); assert.ok(a.group.rotation.x > 0.3, 'nose down'); assert.equal(dig[LM.paws], 0); assert.equal(dig[LM.morsel], 0);
-  for (const f of [eat, scan, dig]) assert.ok(f.every(Number.isFinite) && f.length === LM.count);
+  assert.ok(a.food.visible && a.food.getWorldPosition(new THREE.Vector3()).distanceTo(up) < 0.05 * a.spec.scale, 'a morsel between the paws');
+  run('scan', 60); assert.ok(b.rise > 0.99); assert.ok(!a.food.visible, 'nothing in them');
+  const turns = []; for (let i = 0; i < 90; i++) { s.update(1 / 30); turns.push(a.bones.Joint_Head.quaternion.y); }
+  assert.ok(Math.max(...turns) - Math.min(...turns) > 0.1 && turns.every((v) => Math.abs(v) < 0.6), 'the head snaps round');
+  run('dig', 5); assert.ok(a.group.rotation.x > 0.3, 'nose down'); assert.ok(!a.food.visible);
+  for (let i = 0; i < 300; i++) s.update(1 / 30); // the joints' turns never pile up
+  for (const [bone, q] of a.rest) assert.ok(bone.quaternion.angleTo(q) < 1.2, bone.name);
   assert.equal(scene.children.length, drawsBefore, 'no new objects');
   for (const n of ['squirrels', 'squirrelbrain', 'squirrelhabitat', 'squirrelmodel', 'squirrellife'])
     assert.ok(!/NutField|holdable|pingping|audio|sfx|squirrelsync|localStorage|sessionStorage|WebSocket|fetch\(|targets\(|pickable|onFeed|hasNut/.test(readFileSync(`src/${n}.js`, 'utf8')), n);
